@@ -186,7 +186,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
                         <div style="width:16px;display:grid;place-items:center;color:#7FB2FF;flex:none;"><sc-if value="{{ p.current }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></sc-if></div>
                         <div style="{{ p.glyphStyle }}"></div>
                         <span style="flex:1;text-align:left;font-size:12.5px;color:#E9EAEB;font-weight:500;">{{ p.label }}</span>
-                        <span style="width:18px;height:18px;border-radius:5px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:10px;color:#A4A7AE;font-weight:700;">{{ p.key }}</span>
                       </button>
                     </sc-for>
                   </div>
@@ -251,7 +250,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
                   <div style="width:16px;display:grid;place-items:center;color:#7FB2FF;flex:none;"><sc-if value="{{ p.current }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></sc-if></div>
                   <div style="{{ p.glyphStyle }}"></div>
                   <span style="flex:1;text-align:left;font-size:12.5px;color:#E9EAEB;font-weight:500;">{{ p.label }}</span>
-                  <span style="width:18px;height:18px;border-radius:5px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:10px;color:#A4A7AE;font-weight:700;">{{ p.key }}</span>
                 </button>
               </sc-for>
             </div>
@@ -565,22 +563,22 @@ class Component extends DCLogic {
   };
 
   PARTS = {
-    square: {num:'3070',  label:'1×1',         full:'1×1 Tile',              w:1,h:1, shape:'square',  key:'S'},
-    brick2: {num:'3069',  label:'1×2',         full:'1×2 Tile',              w:2,h:1, shape:'square',  key:'2'},
-    brick4: {num:'2431',  label:'1×4',         full:'1×4 Tile',              w:4,h:1, shape:'square',  key:'4'},
-    round1: {num:'98138', label:'Round',       full:'1×1 Tile, Round',       w:1,h:1, shape:'round',   key:'O'},
-    round2: {num:'14769', label:'2×2 round',   full:'2×2 Tile, Round',       w:2,h:2, shape:'round',   key:'D'},
-    round3: {num:'67095', label:'3×3 round',   full:'3×3 Tile, Round',       w:3,h:3, shape:'round',   key:'3'},
-    quarter:{num:'25269', label:'¼-circle',    full:'1×1 Tile w/ ¼-Circle',  w:1,h:1, shape:'quarter', key:'Q'},
-    end1:   {num:'24246', label:'1×1 end',     full:'1×1 Tile, Ø1 End',      w:1,h:1, shape:'half',    key:'J'},
-    half:   {num:'1748',  label:'½-circle',    full:'1×2 Tile w/ ½-Circle',  w:2,h:1, shape:'half',    key:'H'},
-    end2:   {num:'5520',  label:'2×2 end',     full:'2×2 Tile, Ø2 End',      w:2,h:2, shape:'half',    key:'K'},
-    stad12: {num:'1126',  label:'1×2 stadium', full:'1×2 Tile, Ø1 Ends',     w:2,h:1, shape:'stadium', key:'T'},
-    stad24: {num:'66857', label:'2×4 stadium', full:'2×4 Tile, Ø2 Ends',     w:4,h:2, shape:'stadium', key:'Y'},
-    stad68: {num:'65474', label:'6×8 stadium', full:'6×8 Tile, Ø6 Ends',     w:8,h:6, shape:'stadium', key:'U'},
-    corner2:{num:'27925', label:'2×2 corner',  full:'2×2 Tile, Ø4 Corner',   w:2,h:2, shape:'corner',  key:'C'},
-    corner3:{num:'79393', label:'3×3 corner',  full:'3×3 Tile, Ø6 Corner',   w:3,h:3, shape:'corner',  key:'X'},
-    corner4:{num:'27507', label:'4×4 corner',  full:'4×4 Tile, Ø8 Corner',   w:4,h:4, shape:'corner',  key:'L'},
+    square: {num:'3070',  label:'1×1',         full:'1×1 Tile',              w:1,h:1, shape:'square'},
+    brick2: {num:'3069',  label:'1×2',         full:'1×2 Tile',              w:2,h:1, shape:'square'},
+    brick4: {num:'2431',  label:'1×4',         full:'1×4 Tile',              w:4,h:1, shape:'square'},
+    round1: {num:'98138', label:'Round',       full:'1×1 Tile, Round',       w:1,h:1, shape:'round'},
+    round2: {num:'14769', label:'2×2 round',   full:'2×2 Tile, Round',       w:2,h:2, shape:'round'},
+    round3: {num:'67095', label:'3×3 round',   full:'3×3 Tile, Round',       w:3,h:3, shape:'round'},
+    quarter:{num:'25269', label:'¼-circle',    full:'1×1 Tile w/ ¼-Circle',  w:1,h:1, shape:'quarter'},
+    end1:   {num:'24246', label:'1×1 end',     full:'1×1 Tile, Ø1 End',      w:1,h:1, shape:'half'},
+    half:   {num:'1748',  label:'½-circle',    full:'1×2 Tile w/ ½-Circle',  w:2,h:1, shape:'half'},
+    end2:   {num:'5520',  label:'2×2 end',     full:'2×2 Tile, Ø2 End',      w:2,h:2, shape:'half'},
+    stad12: {num:'1126',  label:'1×2 stadium', full:'1×2 Tile, Ø1 Ends',     w:2,h:1, shape:'stadium'},
+    stad24: {num:'66857', label:'2×4 stadium', full:'2×4 Tile, Ø2 Ends',     w:4,h:2, shape:'stadium'},
+    stad68: {num:'65474', label:'6×8 stadium', full:'6×8 Tile, Ø6 Ends',     w:8,h:6, shape:'stadium'},
+    corner2:{num:'27925', label:'2×2 corner',  full:'2×2 Tile, Ø4 Corner',   w:2,h:2, shape:'corner'},
+    corner3:{num:'79393', label:'3×3 corner',  full:'3×3 Tile, Ø6 Corner',   w:3,h:3, shape:'corner'},
+    corner4:{num:'27507', label:'4×4 corner',  full:'4×4 Tile, Ø8 Corner',   w:4,h:4, shape:'corner'},
   };
   COLORS = [
     {id:'white', name:'White',          hex:'#F3F4EE', lego:'1'},
@@ -973,10 +971,7 @@ class Component extends DCLogic {
     else if(e.key==='p'||e.key==='P') this.pickPlace();
     else if(e.key==='e'||e.key==='E') this.pickEraser();
     else if((e.key==='Delete'||e.key==='Backspace')&&this.state.selIds.length){ e.preventDefault(); this.delSel(); }
-    else if(this.state.selIds.length){
-      if(e.key==='r'||e.key==='R') this.rotateSel();
-      else { const k=e.key.toUpperCase(); const pk=Object.keys(this.PARTS).find(p=>this.PARTS[p].key===k); if(pk) this.swapPartSel(pk); }
-    }
+    else if((e.key==='r'||e.key==='R')&&this.state.selIds.length) this.rotateSel();
   };
 
   /* ---------- export ---------- */
@@ -1070,8 +1065,8 @@ class Component extends DCLogic {
     const swatchSel=brickPalette.map(c=>({name:c.name,onPick:(e)=>{e.stopPropagation();this.setColorSel(c.val);},style:{width:'30px',height:'30px',borderRadius:'8px',background:c.hex,cursor:'pointer',boxShadow:brickActive(c)?'0 0 0 2px #23262C,0 0 0 4px #fff':'inset 0 0 0 1px rgba(255,255,255,.12)'}}));
     const barSwatches=brickPalette.map(c=>({name:c.name,onPick:(e)=>{e.stopPropagation();this.setColorSel(c.val);},style:{width:'30px',height:'30px',borderRadius:'8px',background:c.hex,cursor:'pointer',boxShadow:(st.placeColor===c.val)?'0 0 0 2px #23262C,0 0 0 4px #fff':'inset 0 0 0 1px rgba(255,255,255,.12)'}}));
     const partChips=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const a=head&&head.part===k; return {label:p.label,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,18,a?'#2D7FF9':'#A4A7AE'),chipStyle:{display:'flex',alignItems:'center',gap:'7px',height:'40px',padding:'0 10px',borderRadius:'9px',border:`1px solid ${a?'#2D7FF9':'#E9EAEB'}`,background:a?'#F6F9FF':'#fff',color:a?'#0B4FBF':'#414651',cursor:'pointer'}};});
-    const swapList=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const cur=head&&head.part===k; return {label:p.label,key:p.key,current:cur,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,16,'#C9CDD6'),rowStyle:{width:'100%',display:'flex',alignItems:'center',gap:'9px',height:'34px',padding:'0 8px',borderRadius:'8px',background:cur?'rgba(45,127,249,.14)':'transparent',cursor:'pointer'}};});
-    const barParts=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const cur=st.placePart===k; return {label:p.label,key:p.key,current:cur,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,16,'#C9CDD6'),rowStyle:{width:'100%',display:'flex',alignItems:'center',gap:'9px',height:'34px',padding:'0 8px',borderRadius:'8px',background:cur?'rgba(45,127,249,.14)':'transparent',cursor:'pointer'}};});
+    const swapList=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const cur=head&&head.part===k; return {label:p.label,current:cur,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,16,'#C9CDD6'),rowStyle:{width:'100%',display:'flex',alignItems:'center',gap:'9px',height:'34px',padding:'0 8px',borderRadius:'8px',background:cur?'rgba(45,127,249,.14)':'transparent',cursor:'pointer'}};});
+    const barParts=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const cur=st.placePart===k; return {label:p.label,current:cur,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,16,'#C9CDD6'),rowStyle:{width:'100%',display:'flex',alignItems:'center',gap:'9px',height:'34px',padding:'0 8px',borderRadius:'8px',background:cur?'rgba(45,127,249,.14)':'transparent',cursor:'pointer'}};});
     const rotChips=[0,90,180,270].map(d=>({label:d+'°',onPick:(e)=>{e.stopPropagation();this.setRotSel(d);},style:this.segBtn(head&&head.rot===d)}));
     const layerPick=[...st.groups,{id:null,name:'Loose tiles'}].map(g=>({name:g.name,current: sel && (sel.group===g.id),onPick:(e)=>{e.stopPropagation();this.setLayerSel(g.id);},chip:{width:'12px',height:'12px',borderRadius:'4px',flex:'none',background: g.id?this.colorHex((st.tiles.find(t=>t.group===g.id)||{}).color||'gray'):'#E9EAEB',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.1)'},style:{display:'flex',alignItems:'center',gap:'9px',height:'34px',padding:'0 10px',borderRadius:'8px',border:`1px solid ${sel&&sel.group===g.id?'#2D7FF9':'#E9EAEB'}`,background:sel&&sel.group===g.id?'#F6F9FF':'#fff',fontSize:'12.5px',fontWeight:500,color:'#414651',cursor:'pointer'}}));
 
