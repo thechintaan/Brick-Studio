@@ -25,6 +25,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 <div style="position:fixed;inset:0;display:flex;flex-direction:column;background:#F4F5F7;">
 
+  <!-- ░░░ STORAGE-FULL WARNING (over every view) ░░░ -->
+  <sc-if value="{{ storageFull }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;top:0;left:0;right:0;z-index:300;display:flex;align-items:center;justify-content:center;gap:9px;background:#B42318;color:#fff;padding:8px 14px;font-size:12.5px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25);">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L14.7 3.9a2 2 0 00-3.4 0z"/></svg>
+      Storage is full — new changes are not being saved. Back up your work (Export → Project file) and delete some mosaics to free space.
+    </div>
+  </sc-if>
+
   <!-- ░░░░░░░░░░░ TOP BAR ░░░░░░░░░░░ -->
   <div style="height:56px;flex:none;background:#fff;border-bottom:1px solid #E9EAEB;display:flex;align-items:center;padding:0 14px;gap:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);z-index:30;">
     <div style="display:flex;align-items:center;gap:8px;">
@@ -468,6 +476,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
                 <label style="height:40px;padding:0 16px;border-radius:9px;border:1px solid #D5D7DA;background:#fff;color:#414651;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="file" accept=".brickwork,.json,application/json" onChange="{{ openProjectFile }}" style="display:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>Open project file</label>
                 <button onClick="{{ newDoc }}" style="height:40px;padding:0 16px;border-radius:9px;border:1px solid #D5D7DA;background:#fff;color:#414651;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Start new</button>
               </div>
+              <sc-if value="{{ importMsg }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:14px;display:flex;align-items:flex-start;gap:9px;background:#FEF3F2;border:1px solid #FECDCA;border-radius:10px;padding:11px 13px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span style="font-size:12.5px;color:#B42318;font-weight:500;line-height:1.45;">{{ importMsg }}</span></div>
+              </sc-if>
             </sc-if>
           </div>
           <div style="height:60px;flex:none;border-top:1px solid #F0F0F0;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;"><button onClick="{{ closeExport }}" style="height:38px;padding:0 18px;border-radius:9px;border:1px solid #D5D7DA;background:#fff;font-size:13px;font-weight:600;color:#414651;">Done</button></div>
@@ -560,6 +571,7 @@ class Component extends DCLogic {
     customColors:[], templates:[], customSize:'', newTemplateName:'', pickerHex:'',
     view:'gallery', projects:[], currentId:null, projTitle:'Untitled mosaic', backupNotice:'',
     editingTitle:false, renamingId:null, renameVal:'',
+    storageFull:false, importMsg:'',
   };
 
   PARTS = {
@@ -623,7 +635,7 @@ class Component extends DCLogic {
   createProject = ()=>{ const doc=this.blankDoc(); const proj={id:this.newProjId(), name:'Untitled mosaic', doc, thumb:'', updatedAt:Date.now()}; this._projects=[proj, ...this._projects]; this.persist('brickwork.projects', this._projects); this.openProject(proj.id); };
   openProject = (id)=>{ const p=(this._projects||[]).find(x=>x.id===id); if(!p) return; const d=p.doc||this.blankDoc(); this._id=(d.tiles||[]).reduce((m,t)=>Math.max(m, parseInt(String(t.id).replace(/\D/g,''),10)||0), 0); this._undo=[]; this._redo=[]; this.setState({ view:'editor', currentId:id, projTitle:p.name||'Untitled mosaic', editingTitle:false, tiles:(d.tiles||[]).map(t=>({...t})), groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs||16, plateColor:d.plateColor||'teal', showStuds:d.showStuds!==undefined?d.showStuds:true, showGrid:d.showGrid||false, selIds:[], selGroup:null, ctxOpen:false, exportOpen:false }, ()=>{ this._lastSaved=this.serializeDoc(); setTimeout(this.fit,80); }); };
   backToGallery = ()=>{ clearTimeout(this._thumbT); this.saveCurrent(true); this.setState({ view:'gallery', projects:this._projects.slice(), selIds:[], selGroup:null, ctxOpen:false, exportOpen:false, editingTitle:false }); };
-  deleteProject = (id)=>{ this._projects=(this._projects||[]).filter(x=>x.id!==id); this.persist('brickwork.projects', this._projects); this.setState({projects:this._projects.slice()}); };
+  deleteProject = (id)=>{ const p=(this._projects||[]).find(x=>x.id===id); const nm=p?(p.name||'this mosaic'):'this mosaic'; if(!window.confirm('Delete "'+nm+'"? This cannot be undone.')) return; this._projects=(this._projects||[]).filter(x=>x.id!==id); this.persist('brickwork.projects', this._projects); this.setState({projects:this._projects.slice()}); };
   flashBackup(msg){ this.setState({backupNotice:msg}); clearTimeout(this._bkT); this._bkT=setTimeout(()=>this.setState({backupNotice:''}), 2600); }
   backupAll = ()=>{
     const data={ app:'brick-studio', kind:'library-backup', version:1, savedAt:Date.now(),
@@ -926,24 +938,33 @@ class Component extends DCLogic {
   /* templates */
   saveTemplate = ()=>{ const name=(this.state.newTemplateName||'').trim()||('Template '+((this.state.templates||[]).length+1)); const tpl={id:'t'+Date.now(), name, doc:JSON.parse(this.serializeDoc())}; const next=[...(this.state.templates||[]),tpl]; this.setState({templates:next, newTemplateName:''}); this.persist('brickwork.templates',next); };
   applyTemplate = (id)=>{ const tpl=(this.state.templates||[]).find(t=>t.id===id); if(!tpl) return; this.pushHistory(); const d=tpl.doc; this._id=Math.max(this._id||0,100000); this.setState({tiles:d.tiles||[], groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs, plateColor:d.plateColor, showStuds:d.showStuds, showGrid:d.showGrid, selIds:[], selGroup:null, ctxOpen:false},()=>setTimeout(this.fit,60)); };
-  deleteTemplate = (id)=>{ const next=(this.state.templates||[]).filter(t=>t.id!==id); this.setState({templates:next}); this.persist('brickwork.templates',next); };
-  persist(key,val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+  deleteTemplate = (id)=>{ const t=(this.state.templates||[]).find(x=>x.id===id); const nm=t?(t.name||'this design'):'this design'; if(!window.confirm('Delete saved design "'+nm+'"? This cannot be undone.')) return; const next=(this.state.templates||[]).filter(t=>t.id!==id); this.setState({templates:next}); this.persist('brickwork.templates',next); };
+  persist(key,val){ try{ localStorage.setItem(key, JSON.stringify(val)); if(this.state.storageFull) this.setState({storageFull:false}); return true; }catch(e){ if(!this.state.storageFull) this.setState({storageFull:true}); return false; } }
   setPlate(id){ this.pushHistory(); this.setState({plateColor:id}); }
   toggleStuds = ()=> { this.pushHistory(); this.setState({showStuds:!this.state.showStuds}); };
   toggleGrid = ()=> { this.pushHistory(); this.setState({showGrid:!this.state.showGrid}); };
   newDoc = ()=>{ this.pushHistory(); this._id=0; this.setState({tiles:[], groups:[], groupCounter:0, selIds:[], selGroup:null, ctxOpen:false, exportOpen:false}, ()=>setTimeout(this.fit,60)); };
   openProjectFile = (e)=>{
     const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader();
-    rd.onload=()=>{ try{ const d=JSON.parse(rd.result);
-      const tiles=(d.tiles||[]).map(t=>('p' in t)?{id:this.nextId(),part:t.p,color:t.c,rot:t.r||0,x:t.x,y:t.y,group:t.g||null,hidden:false,locked:false}:{...t,id:t.id||this.nextId()});
+    rd.onload=()=>{
+      let d; try{ d=JSON.parse(rd.result); }catch(err){ this.setState({importMsg:'That file is not valid JSON — pick a .brickwork project file.'}); return; }
+      // a single mosaic has a top-level tiles array; a .brick library backup does not — importing it would wipe the canvas, so reject it
+      if(!d || !Array.isArray(d.tiles)){
+        const looksLikeLibrary = d && (d.kind==='library-backup' || Array.isArray(d.projects));
+        this.setState({importMsg: looksLikeLibrary
+          ? 'That is a full library backup (.brick). Use "Restore" on the projects screen to import it — "Open project file" only loads a single .brickwork mosaic.'
+          : 'That file does not contain a mosaic (no tiles). Pick a .brickwork project file.'});
+        return;
+      }
+      const tiles=d.tiles.map(t=>('p' in t)?{id:this.nextId(),part:t.p,color:t.c,rot:t.r||0,x:t.x,y:t.y,group:t.g||null,hidden:false,locked:false}:{...t,id:t.id||this.nextId()});
       this._id=tiles.reduce((m,t)=>Math.max(m, parseInt(String(t.id).replace(/\D/g,''),10)||0), this._id||0);
       this.pushHistory();
-      this.setState({tiles, groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs||this.state.studs, plateColor:d.plateColor||this.state.plateColor, showStuds:d.showStuds!==undefined?d.showStuds:this.state.showStuds, showGrid:d.showGrid||false, selIds:[], selGroup:null, exportOpen:false}, ()=>setTimeout(this.fit,60));
-    }catch(err){} };
+      this.setState({tiles, groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs||this.state.studs, plateColor:d.plateColor||this.state.plateColor, showStuds:d.showStuds!==undefined?d.showStuds:this.state.showStuds, showGrid:d.showGrid||false, selIds:[], selGroup:null, importMsg:'', exportOpen:false}, ()=>setTimeout(this.fit,60));
+    };
     rd.readAsText(f); e.target.value='';
   };
-  openExport = ()=> this.setState({exportOpen:true, ctxOpen:false});
-  closeExport = ()=> this.setState({exportOpen:false});
+  openExport = ()=> this.setState({exportOpen:true, ctxOpen:false, importMsg:''});
+  closeExport = ()=> this.setState({exportOpen:false, importMsg:''});
   setExportTab(t){ this.setState({exportTab:t}); }
 
   /* ---------- undo / redo history ---------- */
@@ -1160,7 +1181,9 @@ class Component extends DCLogic {
       hasBom:bomData.length>0, noBom:bomData.length===0,
       exportPreviewStyle, exportPreviewSrc, exportPreviewEl, exportRes:(st.studs*64)+'×'+(st.studs*64)+'px',
       exportFileName:(((st.projTitle||'Untitled mosaic').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))||'mosaic')+'.brickwork', doExportPNG:this.doExportPNG, doExportCSV:this.doExportCSV, doExportJSON:this.doExportJSON, newDoc:this.newDoc, openProjectFile:this.openProjectFile,
-      bomRows, buildSteps,
+      bomRows, buildSteps, importMsg:st.importMsg,
+      // storage warning
+      storageFull:st.storageFull,
     };
   }
 }
