@@ -964,6 +964,9 @@ class Component extends DCLogic {
     if((e.metaKey||e.ctrlKey)&&(e.key==='d'||e.key==='D')){ e.preventDefault(); this.dupSel(); return; }
     if((e.metaKey||e.ctrlKey)&&(e.key==='z'||e.key==='Z')){ e.preventDefault(); e.shiftKey?this.redo():this.undo(); return; }
     if((e.metaKey||e.ctrlKey)&&(e.key==='y'||e.key==='Y')){ e.preventDefault(); this.redo(); return; }
+    // any other ⌘/Ctrl chord (⌘C, ⌘R, ⌘S, ⌘O…) is a browser shortcut, not an editor key —
+    // let it through untouched instead of falling into the plain-letter branches below
+    if(e.metaKey||e.ctrlKey) return;
     const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
     if(arrows[e.key] && (this.state.selIds.length||this.state.selGroup)){ e.preventDefault(); const [dx,dy]=arrows[e.key]; const step=e.shiftKey?5:1; this.moveSel(dx*step,dy*step); return; }
     if(e.key==='v'||e.key==='V') this.pickSelect();
