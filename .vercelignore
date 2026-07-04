@@ -4,3 +4,10 @@
 uploads/
 scrap/
 Renders/
+
+# dev/test artifacts — keep them out of the static deploy (package.json especially,
+# so Vercel doesn't switch away from the zero-build static setup)
+node_modules/
+tests/
+package.json
+playwright.config.js
