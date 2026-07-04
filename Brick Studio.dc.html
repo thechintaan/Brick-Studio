@@ -613,6 +613,8 @@ class Component extends DCLogic {
     if(!projects.length){
       try{ const s=JSON.parse(localStorage.getItem('brickwork.doc')||'null'); if(s&&Array.isArray(s.tiles)&&s.tiles.length){ projects=[{id:this.newProjId(), name:'My first mosaic', doc:s, thumb:'', updatedAt:Date.now()}]; } }catch(e){}
     }
+    // heal any project whose tiles were stored in compact .brickwork format by an older Restore
+    projects=projects.map(p=>{ if(p&&p.doc&&(p.doc.tiles||[]).some(t=>t&&('p' in t))){ const doc=this.normalizeDoc(p.doc); return {...p, doc, thumb:this.renderThumb(doc)}; } return p; });
     this._projects=projects;
     this.persist('brickwork.projects', projects);
     this.setState({ customColors, templates, projects, view:'gallery' });
@@ -629,11 +631,21 @@ class Component extends DCLogic {
   /* ---------- project gallery ---------- */
   newProjId(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
   blankDoc(){ return {tiles:[], groups:[], groupCounter:0, studs: (this.props.plateStuds==='32'?32:16), plateColor:'teal', showStuds:(this.props.showStuds!==undefined?this.props.showStuds:true), showGrid:false}; }
+  // normalize a doc's tiles to the internal full shape, accepting either full ({part,color,rot,group})
+  // or the compact .brickwork form ({p,c,r,g}). A .brickwork restored via the gallery used to be stored
+  // raw (compact), so its tiles had no part/color/rot and rendered as fallbacks — this fixes that.
+  normalizeDoc(doc){
+    doc=doc||{};
+    let n=0; const used=new Set((doc.tiles||[]).map(t=>t&&t.id).filter(Boolean));
+    const genId=()=>{ let id; do{ id='tx'+(++n); }while(used.has(id)); used.add(id); return id; };
+    const tiles=(doc.tiles||[]).map(t=>{ const cp=('p' in t); return { id:t.id||genId(), part:cp?t.p:t.part, color:cp?t.c:t.color, rot:(cp?t.r:t.rot)||0, x:t.x, y:t.y, group:(cp?t.g:t.group)||null, hidden:!!t.hidden, locked:!!t.locked }; });
+    return {...doc, tiles};
+  }
   renderThumb(doc){ try{ const n=doc.studs||16, S=2, px=148, cell=px/n; const cv=document.createElement('canvas'); cv.width=px*S; cv.height=px*S; const g=cv.getContext('2d'); g.scale(S,S); g.fillStyle=this.colorHex(doc.plateColor); g.fillRect(0,0,px,px); for(const t of (doc.tiles||[])){ if(t.hidden) continue; this.drawTile(g,t,cell); } return cv.toDataURL('image/png'); }catch(e){ return ''; } }
   renderPreview(doc){ try{ const n=doc.studs||16, px=520, cell=px/n; const cv=document.createElement('canvas'); cv.width=px; cv.height=px; const g=cv.getContext('2d'); g.fillStyle=this.colorHex(doc.plateColor); g.fillRect(0,0,px,px); if(doc.showStuds){ g.fillStyle=this.shade(this.colorHex(doc.plateColor),-0.05); for(let y=0;y<n;y++)for(let x=0;x<n;x++){ g.beginPath(); g.arc(x*cell+cell/2,y*cell+cell*0.46,cell*0.18,0,7); g.fill(); } } for(const t of (doc.tiles||[])){ if(t.hidden) continue; this.drawTile(g,t,cell); } return cv.toDataURL('image/png'); }catch(e){ return ''; } }
   saveCurrent(withThumb){ const id=this.state.currentId; if(!id||!this._projects) return; const p=this._projects.find(x=>x.id===id); if(!p) return; p.doc=JSON.parse(this.serializeDoc()); p.name=this.state.projTitle||p.name; p.updatedAt=Date.now(); if(withThumb) p.thumb=this.renderThumb(p.doc); this.persist('brickwork.projects', this._projects); }
   createProject = ()=>{ const doc=this.blankDoc(); const proj={id:this.newProjId(), name:'Untitled mosaic', doc, thumb:'', updatedAt:Date.now()}; this._projects=[proj, ...this._projects]; this.persist('brickwork.projects', this._projects); this.openProject(proj.id); };
-  openProject = (id)=>{ const p=(this._projects||[]).find(x=>x.id===id); if(!p) return; const d=p.doc||this.blankDoc(); this._id=(d.tiles||[]).reduce((m,t)=>Math.max(m, parseInt(String(t.id).replace(/\D/g,''),10)||0), 0); this._undo=[]; this._redo=[]; this.setState({ view:'editor', currentId:id, projTitle:p.name||'Untitled mosaic', editingTitle:false, tiles:(d.tiles||[]).map(t=>({...t})), groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs||16, plateColor:d.plateColor||'teal', showStuds:d.showStuds!==undefined?d.showStuds:true, showGrid:d.showGrid||false, selIds:[], selGroup:null, ctxOpen:false, exportOpen:false }, ()=>{ this._lastSaved=this.serializeDoc(); setTimeout(this.fit,80); }); };
+  openProject = (id)=>{ const p=(this._projects||[]).find(x=>x.id===id); if(!p) return; const d=this.normalizeDoc(p.doc||this.blankDoc()); this._id=(d.tiles||[]).reduce((m,t)=>Math.max(m, parseInt(String(t.id).replace(/\D/g,''),10)||0), 0); this._undo=[]; this._redo=[]; this.setState({ view:'editor', currentId:id, projTitle:p.name||'Untitled mosaic', editingTitle:false, tiles:(d.tiles||[]).map(t=>({...t})), groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs||16, plateColor:d.plateColor||'teal', showStuds:d.showStuds!==undefined?d.showStuds:true, showGrid:d.showGrid||false, selIds:[], selGroup:null, ctxOpen:false, exportOpen:false }, ()=>{ this._lastSaved=this.serializeDoc(); setTimeout(this.fit,80); }); };
   backToGallery = ()=>{ clearTimeout(this._thumbT); this.saveCurrent(true); this.setState({ view:'gallery', projects:this._projects.slice(), selIds:[], selGroup:null, ctxOpen:false, exportOpen:false, editingTitle:false }); };
   deleteProject = (id)=>{ const p=(this._projects||[]).find(x=>x.id===id); const nm=p?(p.name||'this mosaic'):'this mosaic'; if(!window.confirm('Delete "'+nm+'"? This cannot be undone.')) return; this._projects=(this._projects||[]).filter(x=>x.id!==id); this.persist('brickwork.projects', this._projects); this.setState({projects:this._projects.slice()}); };
   flashBackup(msg){ this.setState({backupNotice:msg}); clearTimeout(this._bkT); this._bkT=setTimeout(()=>this.setState({backupNotice:''}), 2600); }
@@ -655,7 +667,7 @@ class Component extends DCLogic {
       else if(d && Array.isArray(d.tiles)){ inProjects=[{name:d.name||'Imported mosaic', doc:d, thumb:'', updatedAt:Date.now()}]; }
       else { this.flashBackup('Unrecognized file'); return; }
       // merge: imported projects get fresh ids and a fresh thumb, prepended
-      const merged=inProjects.map(p=>{ const doc=p.doc||p; return { id:this.newProjId(), name:p.name||'Imported mosaic', doc, thumb:p.thumb||this.renderThumb(doc), updatedAt:p.updatedAt||Date.now() }; });
+      const merged=inProjects.map(p=>{ const doc=this.normalizeDoc(p.doc||p); return { id:this.newProjId(), name:p.name||'Imported mosaic', doc, thumb:this.renderThumb(doc), updatedAt:p.updatedAt||Date.now() }; });
       this._projects=[...merged, ...(this._projects||[])];
       this.persist('brickwork.projects', this._projects);
       // merge custom colors (by hex) and templates (by name)
