@@ -1,4 +1,6 @@
+# NOTE: "Project Files/" is intentionally NOT ignored for now, so the sample
+# .brickwork files are downloadable from the deploy for cross-machine testing.
+# Re-add it here to stop shipping them publicly once testing is done.
 uploads/
 scrap/
 Renders/
-Project Files/
