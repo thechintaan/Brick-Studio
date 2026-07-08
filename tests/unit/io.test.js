@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { newEditor } = require('../harness');
+const { newEditor, plain } = require('../harness');
 
 const tile = (o) => Object.assign({ id: 'tx1', part: 'square', color: 'white', rot: 0, x: 0, y: 0, group: null, hidden: false, locked: false }, o);
 const fileEvent = (obj) => ({ target: { files: [{ __text: typeof obj === 'string' ? obj : JSON.stringify(obj) }], value: '' } });
@@ -89,6 +89,46 @@ test('INT-IO-6 backup all bundles projects, colors, templates', () => {
   assert.strictEqual(d.projects.length, 1);
   assert.strictEqual(d.customColors.length, 1);
   assert.strictEqual(d.templates.length, 1);
+});
+
+// INT-IO-9 — export embeds only used custom colors: real library name if saved, 'Color N' fallback if not
+test('INT-IO-9 export embeds used custom colors only, using library name or Color N fallback', () => {
+  const { inst } = newEditor({
+    tiles: [
+      tile({ id: 'tx1', color: '#111111' }),
+      tile({ id: 'tx2', x: 1, color: 'coral' }),
+      tile({ id: 'tx3', x: 2, color: '#222222' }),
+    ],
+    plateColor: 'teal',
+    customColors: [{ hex: '#111111', name: 'Saved One' }],
+    projTitle: 'X',
+  });
+  const cap = spyDownload(inst);
+  inst.doExportJSON();
+  const d = JSON.parse(cap.content);
+  assert.deepStrictEqual(d.customColors, [
+    { hex: '#111111', name: 'Saved One' },
+    { hex: '#222222', name: 'Color 1' },
+  ]);
+});
+
+// INT-IO-10 — opening a file with unfamiliar embedded colors surfaces them as suggestions, never auto-merged
+test('INT-IO-10 open populates suggestedColors for unfamiliar hexes, skips ones already in the library', () => {
+  const { inst } = newEditor({ customColors: [{ hex: '#111111', name: 'Known' }] });
+  inst.openProjectFile(fileEvent({
+    name: 'M', studs: 16, plateColor: 'teal', showStuds: true, showGrid: false, groups: [], groupCounter: 0,
+    tiles: [{ p: 'square', c: '#111111', r: 0, x: 0, y: 0, g: null }],
+    customColors: [{ hex: '#111111', name: 'Known' }, { hex: '#222222', name: 'New Color' }],
+  }));
+  assert.deepStrictEqual(plain(inst.state.suggestedColors), [{ hex: '#222222', name: 'New Color' }]);
+  assert.strictEqual(inst.state.customColors.length, 1, 'library untouched by import');
+});
+
+// INT-IO-11 — old .brickwork files with no customColors key still open cleanly, no suggestions
+test('INT-IO-11 open with no customColors key produces no suggestions (old files)', () => {
+  const { inst } = newEditor({ customColors: [] });
+  inst.openProjectFile(fileEvent({ name: 'M', studs: 16, plateColor: 'teal', showStuds: true, showGrid: false, groups: [], groupCounter: 0, tiles: [{ p: 'square', c: 'white', r: 0, x: 0, y: 0, g: null }] }));
+  assert.deepStrictEqual(plain(inst.state.suggestedColors), []);
 });
 
 // INT-IO-7 — BOM should count the pieces a builder places (VISIBLE tiles).

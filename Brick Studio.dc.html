@@ -33,6 +33,21 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     </div>
   </sc-if>
 
+  <!-- ░░░ SAVE-COLOR POPOVER (Figma-style right-click save) ░░░ -->
+  <sc-if value="{{ showColorSave }}" hint-placeholder-val="{{ false }}">
+    <div onMouseDown="{{ stop }}" onContextMenu="{{ stop }}" style="{{ colorSaveStyle }}">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;">
+        <div style="{{ colorSaveSwatchStyle }}"></div>
+        <span style="font-size:11px;font-weight:600;color:#717680;letter-spacing:.03em;">SAVE COLOR</span>
+      </div>
+      <input value="{{ colorSaveName }}" onInput="{{ onColorSaveNameInput }}" onKeyDown="{{ onColorSaveNameKey }}" autoFocus="{{ true }}" placeholder="Color name" style="width:100%;height:34px;border:1px solid #D5D7DA;border-radius:8px;padding:0 10px;font-family:inherit;font-size:13px;color:#181D27;outline:none;margin-bottom:10px;">
+      <div style="display:flex;gap:6px;">
+        <button onClick="{{ cancelColorSave }}" style="flex:1;height:32px;border-radius:8px;border:1px solid #D5D7DA;background:#fff;font-size:12.5px;font-weight:600;color:#414651;">Cancel</button>
+        <button onClick="{{ commitColorSave }}" style="flex:1;height:32px;border-radius:8px;background:#2D7FF9;color:#fff;font-size:12.5px;font-weight:600;">Save</button>
+      </div>
+    </div>
+  </sc-if>
+
   <!-- ░░░░░░░░░░░ TOP BAR ░░░░░░░░░░░ -->
   <div style="height:56px;flex:none;background:#fff;border-bottom:1px solid #E9EAEB;display:flex;align-items:center;padding:0 14px;gap:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);z-index:30;">
     <div style="display:flex;align-items:center;gap:8px;">
@@ -165,7 +180,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             <!-- floating contextual toolbar -->
             <sc-if value="{{ showSel }}" hint-placeholder-val="{{ false }}">
               <div onMouseDown="{{ stop }}" style="{{ toolbarStyle }}">
-                <button onClick="{{ toggleColorPop }}" title="Color" style="width:30px;height:30px;border-radius:7px;display:grid;place-items:center;"><div style="{{ tbColorDot }}"></div></button>
+                <button onClick="{{ toggleColorPop }}" onContextMenu="{{ onSwatchCtxSel }}" title="Color · right-click to save to library" style="width:30px;height:30px;border-radius:7px;display:grid;place-items:center;"><div style="{{ tbColorDot }}"></div></button>
                 <sc-if value="{{ showSingle }}" hint-placeholder-val="{{ false }}">
                   <div style="width:1px;height:18px;background:rgba(255,255,255,.15);"></div>
                   <button onClick="{{ toggleSwap }}" title="Swap shape" style="height:30px;padding:0 8px;border-radius:7px;display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;font-weight:600;">
@@ -183,7 +198,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
                 <sc-if value="{{ colorPopOpen }}" hint-placeholder-val="{{ false }}">
                   <div onMouseDown="{{ stop }}" style="position:absolute;top:40px;left:0;background:#23262C;border-radius:12px;padding:9px;box-shadow:0 12px 30px rgba(0,0,0,.32);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
-                    <sc-for list="{{ swatchSel }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" title="{{ c.name }}" style="{{ c.style }}"></button></sc-for>
+                    <sc-for list="{{ swatchSel }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" onContextMenu="{{ c.onContextMenu }}" title="{{ c.name }}" style="{{ c.style }}"></button></sc-for>
                     <label title="Add custom color" style="position:relative;width:30px;height:30px;border-radius:8px;border:1.5px dashed #4A4F57;display:grid;place-items:center;cursor:pointer;color:#8A9099;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="color" onChange="{{ addBrickColor }}" style="position:absolute;inset:0;opacity:0;cursor:pointer;border:0;padding:0;"></label>
                   </div>
                 </sc-if>
@@ -239,11 +254,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <button onClick="{{ pickEraser }}" title="Eraser (E)" style="{{ btnEraser }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5L11 8.5l6 6-3.5 3.5H7.5z"/><path d="M11 8.5l4-4 6 6-4 4"/><path d="M8 21h12"/></svg></button>
         </div>
         <div style="width:1px;height:24px;background:#E9EAEB;"></div>
-        <div onClick="{{ toggleBarColor }}" title="Tile color" style="width:34px;height:34px;border-radius:9px;display:grid;place-items:center;position:relative;border:1px solid #E9EAEB;cursor:pointer;">
+        <div onClick="{{ toggleBarColor }}" onContextMenu="{{ onSwatchCtxBar }}" title="Tile color · right-click to save to library" style="width:34px;height:34px;border-radius:9px;display:grid;place-items:center;position:relative;border:1px solid #E9EAEB;cursor:pointer;">
           <div style="{{ barColorDot }}"></div>
           <sc-if value="{{ barColorOpen }}" hint-placeholder-val="{{ false }}">
             <div onMouseDown="{{ stop }}" style="position:absolute;bottom:44px;left:50%;transform:translateX(-50%);background:#23262C;border-radius:12px;padding:9px;box-shadow:0 12px 30px rgba(0,0,0,.34);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:max-content;">
-              <sc-for list="{{ barSwatches }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" title="{{ c.name }}" style="{{ c.style }}"></button></sc-for>
+              <sc-for list="{{ barSwatches }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" onContextMenu="{{ c.onContextMenu }}" title="{{ c.name }}" style="{{ c.style }}"></button></sc-for>
               <label title="Add custom color" style="position:relative;width:30px;height:30px;border-radius:8px;border:1.5px dashed #4A4F57;display:grid;place-items:center;cursor:pointer;color:#8A9099;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="color" onChange="{{ addBrickColor }}" style="position:absolute;inset:0;opacity:0;cursor:pointer;border:0;padding:0;"></label>
             </div>
           </sc-if>
@@ -293,7 +308,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           </div>
           <div style="font-size:11px;font-weight:600;color:#717680;letter-spacing:.03em;margin-bottom:8px;">COLOR</div>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:18px;">
-            <sc-for list="{{ colorChips }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" title="{{ c.name }}" style="{{ c.style }}"></button></sc-for>
+            <sc-for list="{{ colorChips }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" onContextMenu="{{ c.onContextMenu }}" title="{{ c.name }}" style="{{ c.style }}"></button></sc-for>
             <label title="Add custom color" style="position:relative;width:100%;aspect-ratio:1;border-radius:8px;border:1.5px dashed #D5D7DA;display:grid;place-items:center;cursor:pointer;color:#A4A7AE;" style-hover="border-color:#2D7FF9;color:#2D7FF9;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="color" onChange="{{ addBrickColor }}" style="position:absolute;inset:0;opacity:0;cursor:pointer;border:0;padding:0;"></label>
           </div>
           <div style="font-size:11px;font-weight:600;color:#717680;letter-spacing:.03em;margin-bottom:8px;">ROTATION</div>
@@ -324,7 +339,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           </div>
           <div style="font-size:11px;font-weight:600;color:#717680;letter-spacing:.03em;margin-bottom:8px;">SET COLOR FOR ALL</div>
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:18px;">
-            <sc-for list="{{ colorChips }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" title="{{ c.name }}" style="{{ c.style }}"></button></sc-for>
+            <sc-for list="{{ colorChips }}" as="c" hint-placeholder-count="9"><button onClick="{{ c.onPick }}" onContextMenu="{{ c.onContextMenu }}" title="{{ c.name }}" style="{{ c.style }}"></button></sc-for>
             <label title="Add custom color" style="position:relative;width:100%;aspect-ratio:1;border-radius:8px;border:1.5px dashed #D5D7DA;display:grid;place-items:center;cursor:pointer;color:#A4A7AE;" style-hover="border-color:#2D7FF9;color:#2D7FF9;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><input type="color" onChange="{{ addBrickColor }}" style="position:absolute;inset:0;opacity:0;cursor:pointer;border:0;padding:0;"></label>
           </div>
           <div style="font-size:11px;font-weight:600;color:#717680;letter-spacing:.03em;margin-bottom:8px;">ROTATION</div>
@@ -373,13 +388,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:8px;">
             <sc-for list="{{ plateChips }}" as="c" hint-placeholder-count="9">
               <div style="position:relative;">
-                <button onClick="{{ c.onPick }}" title="{{ c.name }}" style="{{ c.style }}"></button>
+                <button onClick="{{ c.onPick }}" onContextMenu="{{ c.onContextMenu }}" title="{{ c.name }}" style="{{ c.style }}"></button>
                 <sc-if value="{{ c.custom }}" hint-placeholder-val="{{ false }}"><button onClick="{{ c.onRemove }}" title="Remove color" style="position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:#181D27;color:#fff;display:grid;place-items:center;font-size:11px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.35);">×</button></sc-if>
               </div>
             </sc-for>
           </div>
           <div style="display:flex;gap:6px;align-items:center;margin-bottom:18px;">
-            <label style="{{ pickerSwatchStyle }}">
+            <label style="{{ pickerSwatchStyle }}" onContextMenu="{{ onSwatchCtxPlate }}">
               <input type="color" value="{{ pickerValue }}" onFocus="{{ onPlateHexFocus }}" onInput="{{ onPlateHexInput }}" onChange="{{ onPlateHexChange }}" style="position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);border:none;padding:0;margin:0;cursor:pointer;opacity:0;">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.4));pointer-events:none;"><path d="M12 5v14M5 12h14"/></svg>
             </label>
@@ -568,7 +583,7 @@ class Component extends DCLogic {
     replaceFrom:'coral', replaceTo:'white',
     leftOpen:true, rightOpen:true,
     marquee:null,
-    customColors:[], templates:[], customSize:'', newTemplateName:'', pickerHex:'',
+    customColors:[], suggestedColors:[], colorSavePopover:null, templates:[], customSize:'', newTemplateName:'', pickerHex:'',
     view:'gallery', projects:[], currentId:null, projTitle:'Untitled mosaic', backupNotice:'',
     editingTitle:false, renamingId:null, renameVal:'',
     storageFull:false, importMsg:'',
@@ -645,8 +660,8 @@ class Component extends DCLogic {
   renderPreview(doc){ try{ const n=doc.studs||16, px=520, cell=px/n; const cv=document.createElement('canvas'); cv.width=px; cv.height=px; const g=cv.getContext('2d'); g.fillStyle=this.colorHex(doc.plateColor); g.fillRect(0,0,px,px); if(doc.showStuds){ g.fillStyle=this.shade(this.colorHex(doc.plateColor),-0.05); for(let y=0;y<n;y++)for(let x=0;x<n;x++){ g.beginPath(); g.arc(x*cell+cell/2,y*cell+cell*0.46,cell*0.18,0,7); g.fill(); } } for(const t of (doc.tiles||[])){ if(t.hidden) continue; this.drawTile(g,t,cell); } return cv.toDataURL('image/png'); }catch(e){ return ''; } }
   saveCurrent(withThumb){ const id=this.state.currentId; if(!id||!this._projects) return; const p=this._projects.find(x=>x.id===id); if(!p) return; p.doc=JSON.parse(this.serializeDoc()); p.name=this.state.projTitle||p.name; p.updatedAt=Date.now(); if(withThumb) p.thumb=this.renderThumb(p.doc); this.persist('brickwork.projects', this._projects); }
   createProject = ()=>{ const doc=this.blankDoc(); const proj={id:this.newProjId(), name:'Untitled mosaic', doc, thumb:'', updatedAt:Date.now()}; this._projects=[proj, ...this._projects]; this.persist('brickwork.projects', this._projects); this.openProject(proj.id); };
-  openProject = (id)=>{ const p=(this._projects||[]).find(x=>x.id===id); if(!p) return; const d=this.normalizeDoc(p.doc||this.blankDoc()); this._id=(d.tiles||[]).reduce((m,t)=>Math.max(m, parseInt(String(t.id).replace(/\D/g,''),10)||0), 0); this._undo=[]; this._redo=[]; this.setState({ view:'editor', currentId:id, projTitle:p.name||'Untitled mosaic', editingTitle:false, tiles:(d.tiles||[]).map(t=>({...t})), groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs||16, plateColor:d.plateColor||'teal', showStuds:d.showStuds!==undefined?d.showStuds:true, showGrid:d.showGrid||false, selIds:[], selGroup:null, ctxOpen:false, exportOpen:false }, ()=>{ this._lastSaved=this.serializeDoc(); setTimeout(this.fit,80); }); };
-  backToGallery = ()=>{ clearTimeout(this._thumbT); this.saveCurrent(true); this.setState({ view:'gallery', projects:this._projects.slice(), selIds:[], selGroup:null, ctxOpen:false, exportOpen:false, editingTitle:false }); };
+  openProject = (id)=>{ const p=(this._projects||[]).find(x=>x.id===id); if(!p) return; const d=this.normalizeDoc(p.doc||this.blankDoc()); this._id=(d.tiles||[]).reduce((m,t)=>Math.max(m, parseInt(String(t.id).replace(/\D/g,''),10)||0), 0); this._undo=[]; this._redo=[]; this.setState({ view:'editor', currentId:id, projTitle:p.name||'Untitled mosaic', editingTitle:false, tiles:(d.tiles||[]).map(t=>({...t})), groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs||16, plateColor:d.plateColor||'teal', showStuds:d.showStuds!==undefined?d.showStuds:true, showGrid:d.showGrid||false, selIds:[], selGroup:null, ctxOpen:false, exportOpen:false, suggestedColors:[] }, ()=>{ this._lastSaved=this.serializeDoc(); setTimeout(this.fit,80); }); };
+  backToGallery = ()=>{ clearTimeout(this._thumbT); this.saveCurrent(true); this.setState({ view:'gallery', projects:this._projects.slice(), selIds:[], selGroup:null, ctxOpen:false, exportOpen:false, editingTitle:false, suggestedColors:[] }); };
   deleteProject = (id)=>{ const p=(this._projects||[]).find(x=>x.id===id); const nm=p?(p.name||'this mosaic'):'this mosaic'; if(!window.confirm('Delete "'+nm+'"? This cannot be undone.')) return; this._projects=(this._projects||[]).filter(x=>x.id!==id); this.persist('brickwork.projects', this._projects); this.setState({projects:this._projects.slice()}); };
   flashBackup(msg){ this.setState({backupNotice:msg}); clearTimeout(this._bkT); this._bkT=setTimeout(()=>this.setState({backupNotice:''}), 2600); }
   backupAll = ()=>{
@@ -753,11 +768,11 @@ class Component extends DCLogic {
   /* ---------- canvas interaction ---------- */
   plateRef = (el)=>{ this.plateEl=el; };
   stop = (e)=>{ e.stopPropagation(); };
-  closePops(){ this.setState({swapOpen:false,colorPopOpen:false,barColorOpen:false,barPartOpen:false,ctxOpen:false}); }
+  closePops(){ this.setState({swapOpen:false,colorPopOpen:false,barColorOpen:false,barPartOpen:false,ctxOpen:false,colorSavePopover:null}); }
   cellFromEvent(e){ const el=this.plateEl; if(!el) return {cx:-1,cy:-1}; const r=el.getBoundingClientRect(); const c=this.CELL*this.state.zoom; return {cx:Math.floor((e.clientX-r.left)/c), cy:Math.floor((e.clientY-r.top)/c)}; }
   platePx(e){ const el=this.plateEl; const r=el.getBoundingClientRect(); return {px:Math.max(0,Math.min(e.clientX-r.left,r.width)), py:Math.max(0,Math.min(e.clientY-r.top,r.height))}; }
 
-  onCanvasBgDown = (e)=>{ if(e.target===e.currentTarget){ this.setState({selIds:[], selGroup:null, ctxOpen:false, swapOpen:false, colorPopOpen:false}); } };
+  onCanvasBgDown = (e)=>{ if(e.target===e.currentTarget){ this.setState({selIds:[], selGroup:null, ctxOpen:false, swapOpen:false, colorPopOpen:false, colorSavePopover:null}); } };
 
   onPlateDown = (e)=>{
     if(e.button===2) return;
@@ -873,7 +888,7 @@ class Component extends DCLogic {
   delSel = ()=>{ const g=this.state.selGroup; if(g){ this.pushHistory(); this.setState({tiles:this.state.tiles.filter(t=>t.group!==g), groups:this.state.groups.filter(x=>x.id!==g), selGroup:null, ctxOpen:false}); return; } const s=new Set(this.state.selIds); if(!s.size) return; this.pushHistory(); this.setState({tiles:this.state.tiles.filter(t=>!s.has(t.id)), selIds:[], ctxOpen:false}); };
   swapPartSel(part){ if(this.state.selIds.length) this.mapSel(()=>({part})); this.setState({placePart:part, swapOpen:false, barPartOpen:false}); }
   setColorSel(id){ const g=this.state.selGroup; if(g){ this.pushHistory(); this.setState({tiles:this.state.tiles.map(t=>t.group===g?{...t,color:id}:t)}); } else if(this.state.selIds.length){ this.mapSel(()=>({color:id})); } this.setState({placeColor:id, colorPopOpen:false, barColorOpen:false}); }
-  addBrickColor = (e)=>{ const hex=e.target&&e.target.value; if(typeof hex!=='string'||hex[0]!=='#') return; const cc=(this.state.customColors||[]); const lo=hex.toLowerCase(); let next=cc; if(!cc.some(c=>(c.hex||'').toLowerCase()===lo)){ next=[...cc,{hex,name:'Custom '+(cc.length+1)}]; this.persist('brickwork.customColors',next); this.setState({customColors:next}); } this.setColorSel(hex); };
+  addBrickColor = (e)=>{ const hex=e.target&&e.target.value; if(typeof hex!=='string'||hex[0]!=='#') return; this.setColorSel(hex); };
   setRotSel(deg){ if(this.state.selIds.length) this.mapSel(()=>({rot:deg})); this.setState({placeRot:deg}); }
   flipH = ()=>{ const m={0:90,90:0,180:270,270:180}; this.mapSel(t=>({rot:m[t.rot]})); };
   flipV = ()=>{ const m={0:270,90:180,180:90,270:0}; this.mapSel(t=>({rot:m[t.rot]})); };
@@ -948,17 +963,47 @@ class Component extends DCLogic {
   onPlateHexFocus = ()=>{ this._plateBefore=this.serializeDoc(); };
   onPlateHexInput = (e)=>{ this.setState({plateColor:e.target.value, pickerHex:e.target.value}); };
   onPlateHexChange = (e)=>{ if(this._plateBefore){ this.pushHistory(this._plateBefore); this._plateBefore=null; } this.setState({plateColor:e.target.value, pickerHex:e.target.value}); };
-  saveCustomColor = ()=>{ let hex=this.state.pickerHex||this.colorHex(this.state.plateColor); if(typeof hex!=='string'||hex[0]!=='#') return; const lo=hex.toLowerCase(); const cc=(this.state.customColors||[]); if(cc.some(c=>c.hex.toLowerCase()===lo)) return; const next=[...cc,{hex,name:'Custom color'}]; this.setState({customColors:next}); this.persist('brickwork.customColors',next); };
+  saveCustomColor = (e)=>{ const hex=this.state.pickerHex||this.colorHex(this.state.plateColor); if(typeof hex!=='string'||hex[0]!=='#') return; this.openColorSavePopover(e, hex); };
   removeCustomColor = (hex)=>{ const next=(this.state.customColors||[]).filter(c=>c.hex!==hex); this.setState({customColors:next}); this.persist('brickwork.customColors',next); };
+  /* Figma-style right-click-to-save: applying a color is separate from saving it to the library */
+  openColorSavePopover = (e, hex, name)=>{
+    if(e){ e.preventDefault&&e.preventDefault(); e.stopPropagation&&e.stopPropagation(); }
+    if(typeof hex!=='string'||hex[0]!=='#') return;
+    const nm = name || ('Custom '+((this.state.customColors||[]).length+1));
+    const x=(e&&e.clientX)||0, y=(e&&e.clientY)||0;
+    this.setState({ colorSavePopover:{x,y,hex,name:nm}, swapOpen:false, colorPopOpen:false, barColorOpen:false, barPartOpen:false });
+  };
+  onColorSaveNameInput = (e)=>{ const csp=this.state.colorSavePopover; if(!csp) return; this.setState({colorSavePopover:{...csp, name:e.target.value}}); };
+  onColorSaveNameKey = (e)=>{ if(e.key==='Enter'){ e.preventDefault(); this.commitColorSave(); } else if(e.key==='Escape'){ e.preventDefault(); this.cancelColorSave(); } };
+  cancelColorSave = ()=> this.setState({colorSavePopover:null});
+  commitColorSave = ()=>{
+    const csp=this.state.colorSavePopover; if(!csp) return;
+    const name=(csp.name||'').trim() || 'Custom '+((this.state.customColors||[]).length+1);
+    this.promoteColor(csp.hex, name);
+    this.setState({colorSavePopover:null});
+  };
+  /* add hex to the persisted library (dedup by hex) and drop it from suggestedColors if it was one */
+  promoteColor = (hex, name)=>{
+    if(typeof hex!=='string'||hex[0]!=='#') return;
+    const lo=hex.toLowerCase();
+    const cc=(this.state.customColors||[]);
+    let nextCC=cc;
+    if(!cc.some(c=>(c.hex||'').toLowerCase()===lo)){ nextCC=[...cc,{hex,name}]; this.persist('brickwork.customColors', nextCC); }
+    const sc=(this.state.suggestedColors||[]);
+    const nextSC = sc.some(c=>(c.hex||'').toLowerCase()===lo) ? sc.filter(c=>(c.hex||'').toLowerCase()!==lo) : sc;
+    this.setState({ customColors:nextCC, suggestedColors:nextSC });
+  };
+  applySuggestedColor = (c)=>{ this.promoteColor(c.hex, c.name); this.setColorSel(c.hex); };
+  applySuggestedPlateColor = (c)=>{ this.promoteColor(c.hex, c.name); this.setPlate(c.hex); };
   /* templates */
   saveTemplate = ()=>{ const name=(this.state.newTemplateName||'').trim()||('Template '+((this.state.templates||[]).length+1)); const tpl={id:'t'+Date.now(), name, doc:JSON.parse(this.serializeDoc())}; const next=[...(this.state.templates||[]),tpl]; this.setState({templates:next, newTemplateName:''}); this.persist('brickwork.templates',next); };
-  applyTemplate = (id)=>{ const tpl=(this.state.templates||[]).find(t=>t.id===id); if(!tpl) return; this.pushHistory(); const d=tpl.doc; this._id=Math.max(this._id||0,100000); this.setState({tiles:d.tiles||[], groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs, plateColor:d.plateColor, showStuds:d.showStuds, showGrid:d.showGrid, selIds:[], selGroup:null, ctxOpen:false},()=>setTimeout(this.fit,60)); };
+  applyTemplate = (id)=>{ const tpl=(this.state.templates||[]).find(t=>t.id===id); if(!tpl) return; this.pushHistory(); const d=tpl.doc; this._id=Math.max(this._id||0,100000); this.setState({tiles:d.tiles||[], groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs, plateColor:d.plateColor, showStuds:d.showStuds, showGrid:d.showGrid, selIds:[], selGroup:null, ctxOpen:false, suggestedColors:[]},()=>setTimeout(this.fit,60)); };
   deleteTemplate = (id)=>{ const t=(this.state.templates||[]).find(x=>x.id===id); const nm=t?(t.name||'this design'):'this design'; if(!window.confirm('Delete saved design "'+nm+'"? This cannot be undone.')) return; const next=(this.state.templates||[]).filter(t=>t.id!==id); this.setState({templates:next}); this.persist('brickwork.templates',next); };
   persist(key,val){ try{ localStorage.setItem(key, JSON.stringify(val)); if(this.state.storageFull) this.setState({storageFull:false}); return true; }catch(e){ if(!this.state.storageFull) this.setState({storageFull:true}); return false; } }
   setPlate(id){ this.pushHistory(); this.setState({plateColor:id}); }
   toggleStuds = ()=> { this.pushHistory(); this.setState({showStuds:!this.state.showStuds}); };
   toggleGrid = ()=> { this.pushHistory(); this.setState({showGrid:!this.state.showGrid}); };
-  newDoc = ()=>{ this.pushHistory(); this._id=0; this.setState({tiles:[], groups:[], groupCounter:0, selIds:[], selGroup:null, ctxOpen:false, exportOpen:false}, ()=>setTimeout(this.fit,60)); };
+  newDoc = ()=>{ this.pushHistory(); this._id=0; this.setState({tiles:[], groups:[], groupCounter:0, selIds:[], selGroup:null, ctxOpen:false, exportOpen:false, suggestedColors:[]}, ()=>setTimeout(this.fit,60)); };
   openProjectFile = (e)=>{
     const f=e.target.files&&e.target.files[0]; if(!f) return; const rd=new FileReader();
     rd.onload=()=>{
@@ -973,8 +1018,18 @@ class Component extends DCLogic {
       }
       const tiles=d.tiles.map(t=>('p' in t)?{id:this.nextId(),part:t.p,color:t.c,rot:t.r||0,x:t.x,y:t.y,group:t.g||null,hidden:false,locked:false}:{...t,id:t.id||this.nextId()});
       this._id=tiles.reduce((m,t)=>Math.max(m, parseInt(String(t.id).replace(/\D/g,''),10)||0), this._id||0);
+      // embedded colors this browser's library doesn't already have become suggestions, never auto-merged
+      const existing=new Set((this.state.customColors||[]).map(c=>(c.hex||'').toLowerCase()));
+      const seenSug=new Set(); const suggested=[];
+      for(const c of (Array.isArray(d.customColors)?d.customColors:[])){
+        if(!c || typeof c.hex!=='string' || c.hex[0]!=='#') continue;
+        const lo=c.hex.toLowerCase();
+        if(existing.has(lo) || seenSug.has(lo)) continue;
+        seenSug.add(lo);
+        suggested.push({hex:c.hex, name:c.name||('Color '+(suggested.length+1))});
+      }
       this.pushHistory();
-      this.setState({tiles, groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs||this.state.studs, plateColor:d.plateColor||this.state.plateColor, showStuds:d.showStuds!==undefined?d.showStuds:this.state.showStuds, showGrid:d.showGrid||false, selIds:[], selGroup:null, importMsg:'', exportOpen:false}, ()=>setTimeout(this.fit,60));
+      this.setState({tiles, groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs||this.state.studs, plateColor:d.plateColor||this.state.plateColor, showStuds:d.showStuds!==undefined?d.showStuds:this.state.showStuds, showGrid:d.showGrid||false, selIds:[], selGroup:null, importMsg:'', exportOpen:false, suggestedColors:suggested}, ()=>setTimeout(this.fit,60));
     };
     rd.readAsText(f); e.target.value='';
   };
@@ -992,7 +1047,7 @@ class Component extends DCLogic {
   onKey = (e)=>{
     if(this.state.exportOpen){ if(e.key==='Escape') this.closeExport(); return; }
     const tag=(e.target.tagName||'').toLowerCase(); if(tag==='input'||tag==='textarea') return;
-    if(e.key==='Escape'){ this.setState({selIds:[],selGroup:null,ctxOpen:false,swapOpen:false,colorPopOpen:false,barColorOpen:false,barPartOpen:false}); return; }
+    if(e.key==='Escape'){ this.setState({selIds:[],selGroup:null,ctxOpen:false,swapOpen:false,colorPopOpen:false,barColorOpen:false,barPartOpen:false,colorSavePopover:null}); return; }
     if((e.metaKey||e.ctrlKey)&&(e.key==='a'||e.key==='A')){ e.preventDefault(); this.selectAll(); return; }
     if((e.metaKey||e.ctrlKey)&&(e.key==='g'||e.key==='G')){ e.preventDefault(); e.shiftKey?this.ungroupSel():this.groupSel(); return; }
     if((e.metaKey||e.ctrlKey)&&(e.key==='d'||e.key==='D')){ e.preventDefault(); this.dupSel(); return; }
@@ -1014,7 +1069,21 @@ class Component extends DCLogic {
   bom(){ const m={}; for(const t of this.state.tiles){ const p=this.partDef(t.part); const k=t.part+'|'+t.color; if(!m[k]) m[k]={partName:p.full,num:p.num,colorName:this.colorName(t.color),hex:this.colorHex(t.color),count:0}; m[k].count++; } return Object.values(m).sort((a,b)=>b.count-a.count); }
   download(name,mime,content){ try{ const b=new Blob([content],{type:mime}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),1500);}catch(err){} }
   doExportCSV = ()=>{ const rows=[['Part','LEGO Part No.','Color','LEGO Color ID','Quantity']]; for(const b of this.bom()){ const c=this.COLORS.find(c=>c.name===b.colorName); rows.push([b.partName,b.num,b.colorName,c?c.lego:'',b.count]); } const csv=rows.map(r=>r.map(x=>`"${x}"`).join(',')).join('\n'); this.download('mosaic-bom.csv','text/csv',csv); };
-  doExportJSON = ()=>{ const nm=this.state.projTitle||'Untitled mosaic'; const slug=nm.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'mosaic'; const data={name:nm,studs:this.state.studs,plateColor:this.state.plateColor,showStuds:this.state.showStuds,showGrid:this.state.showGrid,groups:this.state.groups,groupCounter:this.state.groupCounter,tiles:this.state.tiles.map(t=>({p:t.part,c:t.color,r:t.rot,x:t.x,y:t.y,g:t.group}))}; this.download(slug+'.brickwork','application/json',JSON.stringify(data,null,2)); };
+  // colors actually used by this project's tiles/plate: real library name if saved, else a 'Color N' fallback
+  usedCustomColors(){
+    const seen=new Set(); const usedHex=[];
+    const pushHex=(v)=>{ if(typeof v==='string' && v[0]==='#'){ const lo=v.toLowerCase(); if(!seen.has(lo)){ seen.add(lo); usedHex.push(v); } } };
+    pushHex(this.state.plateColor);
+    for(const t of this.state.tiles) pushHex(t.color);
+    const cc=this.state.customColors||[];
+    let n=0;
+    return usedHex.map(hex=>{
+      const match=cc.find(c=>(c.hex||'').toLowerCase()===hex.toLowerCase());
+      if(match) return {hex, name:match.name};
+      n+=1; return {hex, name:'Color '+n};
+    });
+  }
+  doExportJSON = ()=>{ const nm=this.state.projTitle||'Untitled mosaic'; const slug=nm.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'mosaic'; const data={name:nm,studs:this.state.studs,plateColor:this.state.plateColor,showStuds:this.state.showStuds,showGrid:this.state.showGrid,groups:this.state.groups,groupCounter:this.state.groupCounter,customColors:this.usedCustomColors(),tiles:this.state.tiles.map(t=>({p:t.part,c:t.color,r:t.rot,x:t.x,y:t.y,g:t.group}))}; this.download(slug+'.brickwork','application/json',JSON.stringify(data,null,2)); };
   doExportPNG = ()=>{ const cell=this.CELL, n=this.state.studs, sc=2; const cv=document.createElement('canvas'); cv.width=n*cell*sc; cv.height=n*cell*sc; const g=cv.getContext('2d'); g.scale(sc,sc); g.fillStyle=this.colorHex(this.state.plateColor); g.fillRect(0,0,n*cell,n*cell); if(this.state.showStuds){ for(let y=0;y<n;y++)for(let x=0;x<n;x++){ g.beginPath(); g.arc(x*cell+cell/2,y*cell+cell*0.46,cell*0.18,0,7); g.fillStyle=this.shade(this.colorHex(this.state.plateColor),-0.05); g.fill(); } } for(const t of this.state.tiles){ if(t.hidden) continue; this.drawTile(g,t,cell); } cv.toBlob(b=>{ if(!b) return; const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='mosaic.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),1500); }); };
   drawTile(g,t,cell){ const p=this.partDef(t.part), f=this.footprint(t), C=this.colorHex(t.color); const X=t.x*cell+1.6, Y=t.y*cell+1.6, W=f.w*cell-3.2, H=f.h*cell-3.2; g.save(); g.shadowColor='rgba(12,18,34,.4)'; g.shadowBlur=cell*0.13; g.shadowOffsetX=cell*0.045; g.shadowOffsetY=cell*0.08; g.fillStyle=C; g.beginPath(); if(p.shape==='round'){ g.ellipse(X+W/2,Y+H/2,W/2,H/2,0,0,7); } else if(p.shape==='square'){ g.roundRect(X,Y,W,H,cell*0.12); } else if(p.shape==='stadium'){ g.roundRect(X,Y,W,H,Math.min(W,H)/2); } else if(p.shape==='corner'){ const outer=Math.min(W,H), band=outer/Math.min(f.w,f.h), inner=outer-band; const piv={0:[X,Y+H],90:[X,Y],180:[X+W,Y],270:[X+W,Y+H]}[t.rot]||[X,Y+H]; const a0={0:-Math.PI/2,90:0,180:Math.PI/2,270:Math.PI}[t.rot]||0; g.arc(piv[0],piv[1],outer,a0,a0+Math.PI/2); g.arc(piv[0],piv[1],inner,a0+Math.PI/2,a0,true); g.closePath(); } else if(p.shape==='half'){ if(t.rot===0){ g.arc(X+W/2,Y+H,W/2,Math.PI,0); } else if(t.rot===180){ g.arc(X+W/2,Y,W/2,0,Math.PI); } else if(t.rot===90){ g.arc(X,Y+H/2,H/2,-Math.PI/2,Math.PI/2);} else { g.arc(X+W,Y+H/2,H/2,Math.PI/2,Math.PI*1.5);} } else { const corners={0:[X,Y],90:[X+W,Y],180:[X+W,Y+H],270:[X,Y+H]}; const [cx,cy]=corners[t.rot]; g.moveTo(cx,cy); g.arc(cx,cy,W,this.arcStart(t.rot),this.arcStart(t.rot)+Math.PI/2); g.closePath(); } g.fill(); g.restore(); }
   arcStart(rot){ return {0:0,90:Math.PI/2,180:Math.PI,270:Math.PI*1.5}[rot]; }
@@ -1067,6 +1136,9 @@ class Component extends DCLogic {
     // toolbar anchored above bounding box
     let toolbarStyle={}, tbColorDot={}, tbPartGlyph={}, selPartShort='';
     if(showSel){ const gap=showHandles?32:0; const above=by0>92; const cx=(bx0+bx1)/2; toolbarStyle={position:'absolute',left:cx+'px', top: above?(by0-10-gap)+'px':(by1+10+gap)+'px', transform: above?'translate(-50%,-100%)':'translate(-50%,0)', display:'flex',alignItems:'center',gap:'2px',background:'#23262C',borderRadius:'11px',padding:'4px',boxShadow:'0 10px 28px rgba(0,0,0,.34)',zIndex:40,pointerEvents:'auto'}; tbColorDot={width:'18px',height:'18px',borderRadius:'50%',background:head?this.colorHex(head.color):'#888',boxShadow:'inset 0 0 0 1.5px rgba(255,255,255,.25)'}; if(head){ const sp=this.partDef(head.part); tbPartGlyph=this.miniShape(sp.shape,15,'#C9CDD6'); selPartShort=sp.label; } }
+    // right-click "current color" swatches to save into the color library, Figma-style
+    const onSwatchCtxSel=(e)=>this.openColorSavePopover(e, head?this.colorHex(head.color):this.colorHex(st.placeColor));
+    const onSwatchCtxBar=(e)=>this.openColorSavePopover(e, this.colorHex(st.placeColor));
 
     // group selection: outline + floating toolbar on canvas
     let showGroupSel=false, groupBoxStyle={}, groupToolbarStyle={};
@@ -1088,6 +1160,21 @@ class Component extends DCLogic {
 
     // context menu
     let ctxStyle={}; { const cl=Math.max(4,Math.min(st.ctxX*z, (st.studs*u)-184)); const ct=Math.max(4,Math.min(st.ctxY*z, st.studs*u-330)); ctxStyle={position:'absolute',left:cl+'px',top:ct+'px',background:'#fff',borderRadius:'10px',padding:'5px',boxShadow:'0 12px 32px rgba(16,24,40,.22),0 0 0 1px rgba(16,24,40,.06)',minWidth:'176px',zIndex:60,pointerEvents:'auto'}; }
+
+    // save-color popover (Figma-style right-click save), positioned at the trigger point
+    const csp=st.colorSavePopover;
+    const showColorSave=!!csp;
+    let colorSaveStyle={}, colorSaveSwatchStyle={};
+    if(csp){
+      const w=220,h=132;
+      const vw=(typeof window!=='undefined'&&window.innerWidth)?window.innerWidth:1200;
+      const vh=(typeof window!=='undefined'&&window.innerHeight)?window.innerHeight:800;
+      const left=Math.max(8, Math.min(csp.x, vw-w-8));
+      const top=Math.max(8, Math.min(csp.y, vh-h-8));
+      colorSaveStyle={position:'fixed', left:left+'px', top:top+'px', width:w+'px', background:'#fff', borderRadius:'12px', padding:'12px', boxShadow:'0 12px 32px rgba(16,24,40,.22),0 0 0 1px rgba(16,24,40,.06)', zIndex:90};
+      colorSaveSwatchStyle={width:'16px',height:'16px',borderRadius:'5px',background:csp.hex,boxShadow:'inset 0 0 0 1px rgba(0,0,0,.12)',flex:'none'};
+    }
+    const colorSaveName=csp?csp.name:'';
     const ci=(label,hint,fn)=>({isItem:true,divider:false,label,hint,onClick:(e)=>{e.stopPropagation();fn&&fn();},rowStyle:{width:'100%',display:'flex',alignItems:'center',padding:'7px 10px',borderRadius:'7px',fontSize:'12.5px',fontWeight:500,color:'#414651'}});
     const dv={divider:true,isItem:false};
     const multi=st.selIds.length>1;
@@ -1095,11 +1182,18 @@ class Component extends DCLogic {
 
     // properties — chips
     const mkSwatch=(active,onPick,name,hex,sz)=>({name,onPick:(e)=>{e&&e.stopPropagation&&e.stopPropagation();onPick();},style:{width:'100%',aspectRatio:'1',borderRadius:sz||'8px',background:hex,cursor:'pointer',boxShadow: active?`0 0 0 2px #fff,0 0 0 4px ${SEL}`:'inset 0 0 0 1px rgba(0,0,0,.1)'}});
-    const brickPalette=[...this.COLORS.map(c=>({val:c.id,hex:c.hex,name:c.name})), ...(st.customColors||[]).map((c,i)=>({val:c.hex,hex:c.hex,name:c.name||('Custom '+(i+1))}))];
+    const suggestedRing={outline:`2px dashed ${SEL}`,outlineOffset:'2px'};
+    const brickPalette=[...this.COLORS.map(c=>({val:c.id,hex:c.hex,name:c.name})), ...(st.customColors||[]).map((c,i)=>({val:c.hex,hex:c.hex,name:c.name||('Custom '+(i+1))})), ...(st.suggestedColors||[]).map(c=>({val:c.hex,hex:c.hex,name:c.name,suggested:true}))];
     const brickActive=(c)=> head && (head.color===c.val || head.color===c.hex);
-    const colorChips=brickPalette.map(c=>mkSwatch(brickActive(c),()=>this.setColorSel(c.val),c.name,c.hex));
-    const swatchSel=brickPalette.map(c=>({name:c.name,onPick:(e)=>{e.stopPropagation();this.setColorSel(c.val);},style:{width:'30px',height:'30px',borderRadius:'8px',background:c.hex,cursor:'pointer',boxShadow:brickActive(c)?'0 0 0 2px #23262C,0 0 0 4px #fff':'inset 0 0 0 1px rgba(255,255,255,.12)'}}));
-    const barSwatches=brickPalette.map(c=>({name:c.name,onPick:(e)=>{e.stopPropagation();this.setColorSel(c.val);},style:{width:'30px',height:'30px',borderRadius:'8px',background:c.hex,cursor:'pointer',boxShadow:(st.placeColor===c.val)?'0 0 0 2px #23262C,0 0 0 4px #fff':'inset 0 0 0 1px rgba(255,255,255,.12)'}}));
+    const colorChips=brickPalette.map(c=> c.suggested
+      ? { name:c.name, onPick:(e)=>{e.stopPropagation();this.applySuggestedColor(c);}, onContextMenu:(e)=>this.openColorSavePopover(e,c.hex,c.name), style:{...mkSwatch(brickActive(c),()=>{},c.name,c.hex).style, ...suggestedRing} }
+      : mkSwatch(brickActive(c),()=>this.setColorSel(c.val),c.name,c.hex));
+    const swatchSel=brickPalette.map(c=> c.suggested
+      ? { name:c.name, onPick:(e)=>{e.stopPropagation();this.applySuggestedColor(c);}, onContextMenu:(e)=>this.openColorSavePopover(e,c.hex,c.name), style:{width:'30px',height:'30px',borderRadius:'8px',background:c.hex,cursor:'pointer',...suggestedRing} }
+      : {name:c.name,onPick:(e)=>{e.stopPropagation();this.setColorSel(c.val);},style:{width:'30px',height:'30px',borderRadius:'8px',background:c.hex,cursor:'pointer',boxShadow:brickActive(c)?'0 0 0 2px #23262C,0 0 0 4px #fff':'inset 0 0 0 1px rgba(255,255,255,.12)'}});
+    const barSwatches=brickPalette.map(c=> c.suggested
+      ? { name:c.name, onPick:(e)=>{e.stopPropagation();this.applySuggestedColor(c);}, onContextMenu:(e)=>this.openColorSavePopover(e,c.hex,c.name), style:{width:'30px',height:'30px',borderRadius:'8px',background:c.hex,cursor:'pointer',...suggestedRing} }
+      : {name:c.name,onPick:(e)=>{e.stopPropagation();this.setColorSel(c.val);},style:{width:'30px',height:'30px',borderRadius:'8px',background:c.hex,cursor:'pointer',boxShadow:(st.placeColor===c.val)?'0 0 0 2px #23262C,0 0 0 4px #fff':'inset 0 0 0 1px rgba(255,255,255,.12)'}});
     const partChips=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const a=head&&head.part===k; return {label:p.label,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,18,a?'#2D7FF9':'#A4A7AE'),chipStyle:{display:'flex',alignItems:'center',gap:'7px',height:'40px',padding:'0 10px',borderRadius:'9px',border:`1px solid ${a?'#2D7FF9':'#E9EAEB'}`,background:a?'#F6F9FF':'#fff',color:a?'#0B4FBF':'#414651',cursor:'pointer'}};});
     const swapList=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const cur=head&&head.part===k; return {label:p.label,current:cur,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,16,'#C9CDD6'),rowStyle:{width:'100%',display:'flex',alignItems:'center',gap:'9px',height:'34px',padding:'0 8px',borderRadius:'8px',background:cur?'rgba(45,127,249,.14)':'transparent',cursor:'pointer'}};});
     const barParts=Object.keys(this.PARTS).map(k=>{const p=this.PARTS[k]; const cur=st.placePart===k; return {label:p.label,current:cur,onPick:(e)=>{e.stopPropagation();this.swapPartSel(k);},glyphStyle:this.miniShape(p.shape,16,'#C9CDD6'),rowStyle:{width:'100%',display:'flex',alignItems:'center',gap:'9px',height:'34px',padding:'0 8px',borderRadius:'8px',background:cur?'rgba(45,127,249,.14)':'transparent',cursor:'pointer'}};});
@@ -1116,10 +1210,13 @@ class Component extends DCLogic {
     // doc / baseplate props
     const sizeChip=(active)=>({display:'flex',alignItems:'center',justifyContent:'center',height:'34px',borderRadius:'8px',border:`1px solid ${active?'#2D7FF9':'#E9EAEB'}`,background:active?'#F6F9FF':'#fff',color:active?'#0B4FBF':'#414651',fontSize:'12.5px',fontWeight:600,cursor:'pointer'});
     const sizePresets=[8,16,24,32,48].map(nn=>({label:nn+'×'+nn, onPick:(e)=>{e&&e.stopPropagation&&e.stopPropagation();this.setSize(nn);}, style:sizeChip(st.studs===nn)}));
-    const swatchDefs=[...this.COLORS.map(c=>({val:c.id,hex:c.hex,name:c.name,custom:false})), ...(st.customColors||[]).map(c=>({val:c.hex,hex:c.hex,name:c.name||'Custom color',custom:true}))];
-    const plateChips=swatchDefs.map(c=>({name:c.name, custom:c.custom, onPick:(e)=>{e.stopPropagation();this.setPlate(c.val);}, onRemove:(e)=>{e.stopPropagation();this.removeCustomColor(c.hex);}, style:{width:'100%',aspectRatio:'1',borderRadius:'8px',background:c.hex,cursor:'pointer',boxShadow:st.plateColor===c.val?`0 0 0 2px #fff,0 0 0 4px ${SEL}`:'inset 0 0 0 1px rgba(0,0,0,.12)'}}));
+    const swatchDefs=[...this.COLORS.map(c=>({val:c.id,hex:c.hex,name:c.name,custom:false})), ...(st.customColors||[]).map(c=>({val:c.hex,hex:c.hex,name:c.name||'Custom color',custom:true})), ...(st.suggestedColors||[]).map(c=>({val:c.hex,hex:c.hex,name:c.name,custom:false,suggested:true}))];
+    const plateChips=swatchDefs.map(c=> c.suggested
+      ? { name:c.name, custom:false, onPick:(e)=>{e.stopPropagation();this.applySuggestedPlateColor(c);}, onContextMenu:(e)=>this.openColorSavePopover(e,c.hex,c.name), onRemove:()=>{}, style:{width:'100%',aspectRatio:'1',borderRadius:'8px',background:c.hex,cursor:'pointer',...suggestedRing} }
+      : {name:c.name, custom:c.custom, onPick:(e)=>{e.stopPropagation();this.setPlate(c.val);}, onRemove:(e)=>{e.stopPropagation();this.removeCustomColor(c.hex);}, style:{width:'100%',aspectRatio:'1',borderRadius:'8px',background:c.hex,cursor:'pointer',boxShadow:st.plateColor===c.val?`0 0 0 2px #fff,0 0 0 4px ${SEL}`:'inset 0 0 0 1px rgba(0,0,0,.12)'}});
     const pickerValue=(st.pickerHex&&st.pickerHex[0]==='#')?st.pickerHex:this.colorHex(st.plateColor);
     const pickerSwatchStyle={position:'relative',width:'34px',height:'34px',borderRadius:'8px',border:'1px solid #D5D7DA',overflow:'hidden',flex:'none',cursor:'pointer',display:'grid',placeItems:'center',background:pickerValue,color:'#fff'};
+    const onSwatchCtxPlate=(e)=>this.openColorSavePopover(e, pickerValue);
     const templateRows=(st.templates||[]).map(t=>({name:t.name, meta:(t.doc.studs+'×'+t.doc.studs+' · '+((t.doc.tiles||[]).length)+' tiles'), swatch:{width:'26px',height:'26px',borderRadius:'7px',flex:'none',background:this.colorHex(t.doc.plateColor),boxShadow:'inset 0 0 0 1px rgba(0,0,0,.1)'}, onApply:(e)=>{e&&e.stopPropagation&&e.stopPropagation();this.applyTemplate(t.id);}, onDelete:(e)=>{e.stopPropagation();this.deleteTemplate(t.id);}}));
     const toggleOn=(on)=>({width:'38px',height:'22px',borderRadius:'11px',background:on?SEL:'#D5D7DA',position:'relative',transition:'background .15s',flex:'none'});
     const toggleKnob=(on)=>({position:'absolute',top:'2px',left:on?'18px':'2px',width:'18px',height:'18px',borderRadius:'50%',background:'#fff',transition:'left .15s',boxShadow:'0 1px 2px rgba(0,0,0,.2)'});
@@ -1164,7 +1261,7 @@ class Component extends DCLogic {
       showEmpty:st.tiles.length===0, emptyHintStyle,
       showMarquee, marqueeStyle,
       showSel, selOutlines, showBox, selBoxStyle, showHandles, handleNW, handleNE, handleSW, handleSE, rotStemStyle, rotHandleStyle, onRotateDown:this.onRotateDown,
-      toolbarStyle, tbColorDot, tbPartGlyph, selPartShort, showSingle:list.length===1, showMultiSel:list.length>1,
+      toolbarStyle, tbColorDot, tbPartGlyph, selPartShort, showSingle:list.length===1, showMultiSel:list.length>1, onSwatchCtxSel,
       toggleColorPop:this.toggleColorPop, toggleSwap:this.toggleSwap, colorPopOpen:st.colorPopOpen, swapOpen:st.swapOpen, swatchSel, swapList,
       rotateSel:this.rotateSel, dupSel:this.dupSel, delSel:this.delSel,
       showGroupSel, groupBoxStyle, groupToolbarStyle,
@@ -1172,7 +1269,7 @@ class Component extends DCLogic {
       // bottom bar
       btnSelect:this.toolBtn(st.tool==='select'), btnPlace:this.toolBtn(st.tool==='place'), btnEraser:this.toolBtn(st.tool==='eraser'),
       pickSelect:this.pickSelect, pickPlace:this.pickPlace, pickEraser:this.pickEraser,
-      toggleBarColor:this.toggleBarColor, barColorOpen:st.barColorOpen, barColorDot:{width:'18px',height:'18px',borderRadius:'50%',background:this.colorHex(st.placeColor),boxShadow:'inset 0 0 0 1px rgba(0,0,0,.15)'}, barSwatches,
+      toggleBarColor:this.toggleBarColor, barColorOpen:st.barColorOpen, barColorDot:{width:'18px',height:'18px',borderRadius:'50%',background:this.colorHex(st.placeColor),boxShadow:'inset 0 0 0 1px rgba(0,0,0,.15)'}, barSwatches, onSwatchCtxBar,
       toggleBarPart:this.toggleBarPart, barPartOpen:st.barPartOpen, barPartGlyph:this.miniShape(this.PARTS[st.placePart].shape,16,'#717680'), barPartLabel:this.PARTS[st.placePart].label, barParts,
       zoomPct:Math.round(st.zoom*100)+'%', zoomIn:this.zoomIn, zoomOut:this.zoomOut, zoomFit:this.zoomFit,
       // properties
@@ -1186,7 +1283,7 @@ class Component extends DCLogic {
       rotateGroup:this.rotateGroup, replFromChips, replToChips, applyReplace:this.applyReplace,
       size16:this.size16, size32:this.size32, size16Style:this.segBtn(st.studs===16), size32Style:this.segBtn(st.studs===32),
       sizePresets, applyCustomSize:this.applyCustomSize, onCustomSize:(e)=>this.setState({customSize:e.target.value}), onCustomSizeKey:(e)=>{ if(e.key==='Enter'){ e.preventDefault(); this.applyCustomSize(); } },
-      pickerValue, pickerSwatchStyle, onPlateHexFocus:this.onPlateHexFocus, onPlateHexInput:this.onPlateHexInput, onPlateHexChange:this.onPlateHexChange, saveCustomColor:this.saveCustomColor,
+      pickerValue, pickerSwatchStyle, onSwatchCtxPlate, onPlateHexFocus:this.onPlateHexFocus, onPlateHexInput:this.onPlateHexInput, onPlateHexChange:this.onPlateHexChange, saveCustomColor:this.saveCustomColor,
       newTemplateName:st.newTemplateName, onTemplateName:(e)=>this.setState({newTemplateName:e.target.value}), saveTemplate:this.saveTemplate, templateRows, hasTemplates:(st.templates||[]).length>0, noTemplates:(st.templates||[]).length===0,
       plateChips, toggleStuds:this.toggleStuds, toggleGrid:this.toggleGrid,
       studsToggle:toggleOn(st.showStuds), studsKnob:toggleKnob(st.showStuds), gridToggle:toggleOn(st.showGrid), gridKnob:toggleKnob(st.showGrid),
@@ -1199,6 +1296,8 @@ class Component extends DCLogic {
       bomRows, buildSteps, importMsg:st.importMsg,
       // storage warning
       storageFull:st.storageFull,
+      // save-color popover
+      showColorSave, colorSaveStyle, colorSaveSwatchStyle, colorSaveName, onColorSaveNameInput:this.onColorSaveNameInput, onColorSaveNameKey:this.onColorSaveNameKey, cancelColorSave:this.cancelColorSave, commitColorSave:this.commitColorSave,
     };
   }
 }

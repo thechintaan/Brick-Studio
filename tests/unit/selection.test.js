@@ -70,14 +70,11 @@ test('INT-SEL-7 selectAll skips hidden and locked tiles', () => {
   assert.deepStrictEqual(inst.state.selIds, ['tx1']);
 });
 
-// INT-SEL-8 — custom color dedupes by hex, persists, applies to selection
-test('INT-SEL-8 addBrickColor dedupes by hex, persists, applies', () => {
+// INT-SEL-8 — picking a raw hex applies it as a one-off; it is no longer auto-saved to the library
+test('INT-SEL-8 addBrickColor applies without persisting to the color library', () => {
   const { inst, storage } = newEditor({ tiles: [tile({ id: 'tx1' })], selIds: ['tx1'], customColors: [] });
   inst.addBrickColor({ target: { value: '#abcdef' } });
   assert.strictEqual(inst.state.tiles[0].color, '#abcdef');
-  assert.strictEqual(inst.state.customColors.length, 1);
-  // adding same hex again does not duplicate
-  inst.addBrickColor({ target: { value: '#ABCDEF' } });
-  assert.strictEqual(inst.state.customColors.length, 1);
-  assert.ok(JSON.parse(storage.getItem('brickwork.customColors')).length === 1);
+  assert.strictEqual(inst.state.customColors.length, 0);
+  assert.strictEqual(storage.getItem('brickwork.customColors'), null);
 });
