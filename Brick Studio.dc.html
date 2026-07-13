@@ -379,10 +379,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
             </sc-for>
           </div>
           <div style="display:flex;gap:6px;align-items:center;margin-bottom:18px;">
-            <label style="{{ pickerSwatchStyle }}">
-              <input type="color" value="{{ pickerValue }}" onFocus="{{ onPlateHexFocus }}" onInput="{{ onPlateHexInput }}" onChange="{{ onPlateHexChange }}" style="position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);border:none;padding:0;margin:0;cursor:pointer;opacity:0;">
+            <button onClick="{{ openPickerPlate }}" title="Open color picker" style="{{ pickerSwatchStyle }}">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 1px 1px rgba(0,0,0,.4));pointer-events:none;"><path d="M12 5v14M5 12h14"/></svg>
-            </label>
+            </button>
             <button onClick="{{ saveCustomColor }}" style="flex:1;height:34px;border-radius:8px;border:1px solid #D5D7DA;background:#fff;font-size:12.5px;font-weight:600;color:#414651;display:flex;align-items:center;justify-content:center;gap:7px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save current color</button>
           </div>
 
@@ -424,6 +423,74 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       </div>
     </sc-if>
   </div>
+
+  <!-- ░░░░░░░░░░░ COLOR PICKER (Custom | Libraries) ░░░░░░░░░░░ -->
+  <sc-if value="{{ pickerOpen }}" hint-placeholder-val="{{ false }}">
+    <div onMouseDown="{{ closePicker }}" style="position:fixed;inset:0;z-index:120;">
+      <div onMouseDown="{{ stop }}" style="position:absolute;left:50%;bottom:74px;transform:translateX(-50%);width:300px;background:#fff;border:1px solid #E9EAEB;border-radius:14px;box-shadow:0 16px 44px rgba(16,24,40,.28);overflow:hidden;">
+        <div style="display:flex;align-items:center;gap:4px;padding:12px 14px 0;">
+          <button onClick="{{ setTabCustom }}" style="{{ tabCustomStyle }}">Custom</button>
+          <button onClick="{{ setTabLib }}" style="{{ tabLibStyle }}">Libraries</button>
+          <button onClick="{{ closePicker }}" title="Close" style="margin-left:auto;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#A4A7AE;border:none;background:none;cursor:pointer;font-size:15px;">✕</button>
+        </div>
+
+        <sc-if value="{{ pickerCustom }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:12px 14px 14px;">
+            <div onMouseDown="{{ onSvDown }}" style="{{ svStyle }}"><div style="{{ svThumb }}"></div></div>
+            <div onMouseDown="{{ onHueDown }}" style="{{ hueStyle }}"><div style="{{ hueThumb }}"></div></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:14px;">
+              <div style="{{ curSwatchStyle }}"></div>
+              <div style="display:flex;align-items:center;border:1px solid #D5D7DA;border-radius:8px;height:34px;flex:1;overflow:hidden;">
+                <span style="font-size:12px;color:#717680;padding:0 8px;border-right:1px solid #E9EAEB;">Hex</span>
+                <input value="{{ curHex }}" onInput="{{ onHexInput }}" style="border:none;outline:none;background:none;font-family:inherit;font-size:12.5px;font-weight:600;color:#181D27;padding:0 8px;flex:1;min-width:0;width:100%;">
+              </div>
+            </div>
+            <div style="position:relative;margin-top:14px;">
+              <button onClick="{{ toggleAddTo }}" style="width:100%;height:38px;border-radius:9px;background:#181D27;color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;">Add to library</button>
+              <sc-if value="{{ addToOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;bottom:44px;left:0;right:0;background:#fff;border:1px solid #E9EAEB;border-radius:10px;box-shadow:0 10px 26px rgba(16,24,40,.22);padding:5px;">
+                  <sc-for list="{{ addToLibs }}" as="l" hint-placeholder-count="1"><button onClick="{{ l.onPick }}" style="{{ l.rowStyle }}">{{ l.name }}</button></sc-for>
+                  <button onClick="{{ openNewLib }}" style="display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:8px;border:none;background:none;width:100%;cursor:pointer;font-size:12.5px;color:#2D7FF9;font-weight:600;text-align:left;">+ New library</button>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ pickerLibTab }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:12px 14px 0;">
+            <div style="display:flex;align-items:center;gap:7px;border:1px solid #D5D7DA;border-radius:9px;height:34px;padding:0 10px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A4A7AE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+              <input value="{{ libQuery }}" onInput="{{ onLibQuery }}" placeholder="Search" style="border:none;outline:none;background:none;font-family:inherit;font-size:12.5px;color:#181D27;flex:1;min-width:0;width:100%;">
+            </div>
+          </div>
+          <div style="max-height:196px;overflow-y:auto;padding:6px 8px 4px;">
+            <sc-for list="{{ pickerLibRows }}" as="c" hint-placeholder-count="8">
+              <sc-if value="{{ c.header }}" hint-placeholder-val="{{ false }}"><div style="{{ c.headerStyle }}">{{ c.name }}</div></sc-if>
+              <sc-if value="{{ c.isColor }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ c.onPick }}" style="{{ c.rowStyle }}">
+                  <span style="{{ c.swatch }}"></span>
+                  <span style="{{ c.nameStyle }}">{{ c.label }}</span>
+                  <sc-if value="{{ c.active }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2D7FF9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></sc-if>
+                </button>
+              </sc-if>
+            </sc-for>
+          </div>
+          <div style="padding:8px 14px 14px;border-top:1px solid #F0F0F0;">
+            <button onClick="{{ openNewLib }}" style="width:100%;height:36px;border:1px dashed #D5D7DA;border-radius:9px;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;font-size:12.5px;font-weight:600;color:#414651;">+ New library</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ newLibOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:7px;padding:10px 14px 14px;border-top:1px solid #F0F0F0;">
+            <input value="{{ newLibName }}" onInput="{{ onNewLibName }}" placeholder="Library name" style="flex:1;min-width:0;border:1px solid #D5D7DA;border-radius:8px;height:34px;padding:0 10px;font-family:inherit;font-size:12.5px;color:#181D27;outline:none;">
+            <button onClick="{{ createLibrary }}" style="height:34px;padding:0 14px;border-radius:8px;background:#2D7FF9;color:#fff;font-size:12.5px;font-weight:600;border:none;cursor:pointer;flex:none;">Create</button>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </sc-if>
 
   <!-- ░░░░░░░░░░░ EXPORT SHEET ░░░░░░░░░░░ -->
   <sc-if value="{{ exportOpen }}" hint-placeholder-val="{{ false }}">
@@ -568,7 +635,8 @@ class Component extends DCLogic {
     replaceFrom:'coral', replaceTo:'white',
     leftOpen:true, rightOpen:true,
     marquee:null,
-    customColors:[], templates:[], customSize:'', newTemplateName:'', pickerHex:'',
+    customColors:[], libraries:[], templates:[], customSize:'', newTemplateName:'', pickerHex:'',
+    picker:null, pickerTab:'lib', libQuery:'', libFilter:'all', newLibName:'', newLibOpen:false, addToOpen:false, pkH:29, pkS:0.88, pkV:0.97,
     view:'gallery', projects:[], currentId:null, projTitle:'Untitled mosaic', backupNotice:'',
     editingTitle:false, renamingId:null, renameVal:'',
     storageFull:false, importMsg:'',
@@ -603,6 +671,54 @@ class Component extends DCLogic {
     {id:'lilac', name:'Bright Pink',    hex:'#F29CC3', lego:'13'},
     {id:'black', name:'Dark Pink',      hex:'#D12E8B', lego:'221'},
   ];
+  // Built-in default color library (44 colors). Lives in code (always fresh, read-only);
+  // only user-created libraries are persisted to localStorage 'brickwork.libraries'.
+  LEGO_LIBRARY = { id:'lego', name:'LEGO Colors', builtin:true, colors:[
+    {cid:'1',   legoId:1,   name:'White',                  hex:'#FFFFFF'},
+    {cid:'2',   legoId:2,   name:'Grey',                   hex:'#DDDEDD'},
+    {cid:'5',   legoId:5,   name:'Brick Yellow',           hex:'#D9BB7B'},
+    {cid:'18',  legoId:18,  name:'Nougat',                 hex:'#D67240'},
+    {cid:'21',  legoId:21,  name:'Bright Red',             hex:'#FF0000'},
+    {cid:'23',  legoId:23,  name:'Bright Blue',            hex:'#0000FF'},
+    {cid:'24',  legoId:24,  name:'Bright Yellow',          hex:'#FFFF00'},
+    {cid:'26',  legoId:26,  name:'Black',                  hex:'#000000'},
+    {cid:'28',  legoId:28,  name:'Dark Green',             hex:'#009900'},
+    {cid:'37',  legoId:37,  name:'Bright Green',           hex:'#00CC00'},
+    {cid:'38',  legoId:38,  name:'Dark Orange',            hex:'#A83D15'},
+    {cid:'102', legoId:102, name:'Medium Blue',            hex:'#478CC6'},
+    {cid:'106', legoId:106, name:'Bright Orange',          hex:'#FF6600'},
+    {cid:'107', legoId:107, name:'Bright Bluish Green',    hex:'#059D9E'},
+    {cid:'119', legoId:119, name:'Bright Yellowish-Green', hex:'#95B90B'},
+    {cid:'124', legoId:124, name:'Bright Reddish Violet',  hex:'#990066'},
+    {cid:'135', legoId:135, name:'Sand Blue',              hex:'#5E748C'},
+    {cid:'138', legoId:138, name:'Sand Yellow',            hex:'#8D7452'},
+    {cid:'140', legoId:140, name:'Earth Blue',             hex:'#002541'},
+    {cid:'141', legoId:141, name:'Earth Green',            hex:'#003300'},
+    {cid:'151', legoId:151, name:'Sand Green',             hex:'#5F8265'},
+    {cid:'154', legoId:154, name:'Dark Red',               hex:'#80081B'},
+    {cid:'191', legoId:191, name:'Flame Yellowish Orange', hex:'#F49B00'},
+    {cid:'192', legoId:192, name:'Reddish Brown',          hex:'#5B1C0C'},
+    {cid:'194', legoId:194, name:'Medium Stone Grey',      hex:'#9C9291'},
+    {cid:'199', legoId:199, name:'Dark Stone Grey',        hex:'#4C5156'},
+    {cid:'208', legoId:208, name:'Light Stone Grey',       hex:'#E4E4DA'},
+    {cid:'212', legoId:212, name:'Light Royal Blue',       hex:'#87C0EA'},
+    {cid:'221', legoId:221, name:'Bright Purple',          hex:'#DE378B'},
+    {cid:'222', legoId:222, name:'Light Purple',           hex:'#EE9DC3'},
+    {cid:'226', legoId:226, name:'Cool Yellow',            hex:'#FFFF99'},
+    {cid:'268', legoId:268, name:'Dark Purple',            hex:'#2C1577'},
+    {cid:'283', legoId:283, name:'Light Nougat',           hex:'#F5C189'},
+    {cid:'308', legoId:308, name:'Dark Brown',             hex:'#300F06'},
+    {cid:'312', legoId:312, name:'Medium Nougat',          hex:'#AA7D55'},
+    {cid:'321', legoId:321, name:'Dark Azur',              hex:'#469BC3'},
+    {cid:'322', legoId:322, name:'Medium Azur',            hex:'#68C3E2'},
+    {cid:'323', legoId:323, name:'Aqua',                   hex:'#D3F2EA'},
+    {cid:'324', legoId:324, name:'Medium Lavender',        hex:'#A06EB9'},
+    {cid:'325', legoId:325, name:'Lavender',               hex:'#CDA4DE'},
+    {cid:'326', legoId:326, name:'Spring Yellowish Green', hex:'#E2F99A'},
+    {cid:'329', legoId:329, name:'White Glow',             hex:'#F5F3D7'},
+    {cid:'330', legoId:330, name:'Olive Green',            hex:'#77774E'},
+    {cid:'331', legoId:331, name:'Medium-Yellowish Green', hex:'#96B93B'},
+  ]};
 
   componentDidMount(){
     let customColors=[], templates=[], projects=[];
@@ -617,7 +733,16 @@ class Component extends DCLogic {
     projects=projects.map(p=>{ if(p&&p.doc&&(p.doc.tiles||[]).some(t=>t&&('p' in t))){ const doc=this.normalizeDoc(p.doc); return {...p, doc, thumb:this.renderThumb(doc)}; } return p; });
     this._projects=projects;
     this.persist('brickwork.projects', projects);
-    this.setState({ customColors, templates, projects, view:'gallery' });
+    // color libraries: the built-in LEGO library lives in code; only user libraries persist
+    let userLibs=[];
+    try{ const L=JSON.parse(localStorage.getItem('brickwork.libraries')||'null'); if(Array.isArray(L)) userLibs=L; }catch(e){}
+    // one-time migration: fold any legacy saved custom colors into a "My Colors" library
+    if(localStorage.getItem('brickwork.libraries')===null && customColors.length){
+      userLibs=[{ id:'mycolors', name:'My Colors', builtin:false, colors: customColors.map((c,i)=>({cid:'u'+(i+1), name:c.name||('Custom '+(i+1)), hex:c.hex})) }];
+      this.persist('brickwork.libraries', userLibs);
+    }
+    const libraries=[this.LEGO_LIBRARY, ...userLibs];
+    this.setState({ customColors, libraries, templates, projects, view:'gallery' });
     window.addEventListener('keydown', this.onKey);
     window.addEventListener('resize', this.fit);
   }
@@ -711,8 +836,23 @@ class Component extends DCLogic {
   fit = ()=>{ const el=this.canvasEl||document.querySelector('[data-canvas]'); if(!el) return; const r=el.getBoundingClientRect(); if(r.width<40){ setTimeout(this.fit,80); return; } const sz=this.state.studs*this.CELL; const z=Math.max(0.3, Math.min(1.4, (Math.min(r.width,r.height)-80)/sz)); if(Math.abs(z-this.state.zoom)>0.01) this.setState({zoom:+z.toFixed(2)}); };
 
   /* ---------- helpers ---------- */
-  colorHex(id){ if(typeof id==='string' && id[0]==='#') return id; const c=this.COLORS.find(c=>c.id===id); if(c) return c.hex; const cc=(this.state.customColors||[]).find(c=>c.hex===id); return cc?cc.hex:'#ccc'; }
-  colorName(id){ const c=this.COLORS.find(c=>c.id===id); return c?c.name:id; }
+  // find a color inside a loaded library by library id + color id
+  findLibColor(libId,cid){ const lib=(this.state.libraries||[]).find(l=>l.id===libId); if(!lib) return null; return (lib.colors||[]).find(c=>String(c.cid)===String(cid))||null; }
+  // persist only user-created libraries (the built-in LEGO library lives in code)
+  persistLibraries(libs){ const l=libs||this.state.libraries||[]; this.persist('brickwork.libraries', l.filter(x=>!x.builtin)); }
+  // resolve a tile/plate color value to a hex.
+  // Forms: '#RRGGBB' (raw) · legacy COLORS id ('teal') · legacy custom hex · library ref
+  // library ref is 'lib:<libId>:<cid>:<cachedHex>' — live library hex wins; cached hex is the fallback when the library/color is gone
+  colorHex(id){
+    if(typeof id==='string' && id[0]==='#') return id;
+    if(typeof id==='string' && id.slice(0,4)==='lib:'){ const p=id.split(':'); const lc=this.findLibColor(p[1],p[2]); if(lc) return lc.hex; return (p[3]&&p[3][0]==='#')?p[3]:'#ccc'; }
+    const c=this.COLORS.find(c=>c.id===id); if(c) return c.hex;
+    const cc=(this.state.customColors||[]).find(c=>c.hex===id); return cc?cc.hex:'#ccc';
+  }
+  colorName(id){
+    if(typeof id==='string' && id.slice(0,4)==='lib:'){ const p=id.split(':'); const lc=this.findLibColor(p[1],p[2]); if(lc) return lc.name||lc.hex; return p[3]||id; }
+    const c=this.COLORS.find(c=>c.id===id); return c?c.name:id;
+  }
   tileById(id){ return this.state.tiles.find(t=>t.id===id); }
   selList(){ const s=new Set(this.state.selIds); return this.state.tiles.filter(t=>s.has(t.id)); }
   head(){ return this.selList()[0]||null; }
@@ -950,6 +1090,45 @@ class Component extends DCLogic {
   onPlateHexChange = (e)=>{ if(this._plateBefore){ this.pushHistory(this._plateBefore); this._plateBefore=null; } this.setState({plateColor:e.target.value, pickerHex:e.target.value}); };
   saveCustomColor = ()=>{ let hex=this.state.pickerHex||this.colorHex(this.state.plateColor); if(typeof hex!=='string'||hex[0]!=='#') return; const lo=hex.toLowerCase(); const cc=(this.state.customColors||[]); if(cc.some(c=>c.hex.toLowerCase()===lo)) return; const next=[...cc,{hex,name:'Custom color'}]; this.setState({customColors:next}); this.persist('brickwork.customColors',next); };
   removeCustomColor = (hex)=>{ const next=(this.state.customColors||[]).filter(c=>c.hex!==hex); this.setState({customColors:next}); this.persist('brickwork.customColors',next); };
+
+  /* ---------- Phase 2: two-tab color picker (Custom | Libraries) ---------- */
+  hsvToHex(h,s,v){ h=((h%360)+360)%360; s=Math.max(0,Math.min(1,s)); v=Math.max(0,Math.min(1,v)); const c=v*s, x=c*(1-Math.abs((h/60)%2-1)), m=v-c; let r=0,g=0,b=0; if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;} else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;} const to=n=>Math.round((n+m)*255).toString(16).padStart(2,'0'); return ('#'+to(r)+to(g)+to(b)).toUpperCase(); }
+  hexToHsv(hex){ if(typeof hex!=='string'||hex[0]!=='#'||hex.length<7) return {h:0,s:0,v:1}; const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255; const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn; let h=0; if(d){ if(mx===r)h=60*(((g-b)/d)%6); else if(mx===g)h=60*((b-r)/d+2); else h=60*((r-g)/d+4);} if(h<0)h+=360; return {h, s:mx?d/mx:0, v:mx}; }
+  pkHex(){ return this.hsvToHex(this.state.pkH,this.state.pkS,this.state.pkV); }
+  // user libraries (built-in LEGO library excluded)
+  userLibs(){ return (this.state.libraries||[]).filter(l=>!l.builtin); }
+
+  openPicker(ctx){ let base; if(ctx==='plate') base=this.colorHex(this.state.plateColor); else if(ctx==='sel'){ const h=this.head(); base=h?this.colorHex(h.color):this.colorHex(this.state.placeColor); } else base=this.colorHex(this.state.placeColor); const hsv=this.hexToHsv(base); this.setState({picker:ctx, pickerTab:'lib', pkH:hsv.h, pkS:hsv.s, pkV:hsv.v, libQuery:'', addToOpen:false, newLibOpen:false, newLibName:'', colorPopOpen:false, barColorOpen:false, swapOpen:false, barPartOpen:false, ctxOpen:false}); }
+  openPickerSel = ()=> this.openPicker('sel');
+  openPickerPlace = ()=> this.openPicker('place');
+  openPickerPlate = ()=> this.openPicker('plate');
+  closePicker = ()=> this.setState({picker:null, addToOpen:false, newLibOpen:false});
+  // resolved hex of whatever the picker currently targets (plate / group / selection / place color)
+  currentTargetHex(){ const ctx=this.state.picker; let val; if(ctx==='plate') val=this.state.plateColor; else if(this.state.selGroup){ const gt=this.state.tiles.filter(t=>t.group===this.state.selGroup); val=gt.length?gt[0].color:this.state.placeColor; } else if(this.state.selIds.length){ const h=this.head(); val=h?h.color:this.state.placeColor; } else val=this.state.placeColor; return this.colorHex(val); }
+  setPickerTab(t){ if(t==='custom'){ const hsv=this.hexToHsv(this.currentTargetHex()); this.setState({pickerTab:t, pkH:hsv.h, pkS:hsv.s, pkV:hsv.v, addToOpen:false, newLibOpen:false}); } else this.setState({pickerTab:t, addToOpen:false, newLibOpen:false}); }
+
+  // write a resolved color value (hex or 'lib:...' ref) to whatever the picker targets
+  applyPickerColor(val, pushHist){ const ctx=this.state.picker; if(!ctx) return; if(pushHist!==false) this.pushHistory(); if(ctx==='plate'){ this.setState({plateColor:val}); return; } const g=this.state.selGroup, sel=new Set(this.state.selIds); if(g){ this.setState({tiles:this.state.tiles.map(t=>t.group===g?{...t,color:val}:t)}); } else if(sel.size){ this.setState({tiles:this.state.tiles.map(t=>sel.has(t.id)?{...t,color:val}:t)}); } this.setState({placeColor:val}); }
+
+  // saturation/value square drag
+  onSvDown = (e)=>{ e.preventDefault(); this._pkHist=false; this._svEl=e.currentTarget; const move=(ev)=>this.svMove(ev); const up=()=>{ window.removeEventListener('mousemove',move); window.removeEventListener('mouseup',up); }; window.addEventListener('mousemove',move); window.addEventListener('mouseup',up); this.svMove(e); };
+  svMove(ev){ if(!this._svEl) return; const r=this._svEl.getBoundingClientRect(); if(!r.width) return; let s=(ev.clientX-r.left)/r.width, v=1-(ev.clientY-r.top)/r.height; s=Math.max(0,Math.min(1,s)); v=Math.max(0,Math.min(1,v)); if(!this._pkHist){ this.pushHistory(); this._pkHist=true; } this.setState({pkS:s,pkV:v}); this.applyPickerColor(this.hsvToHex(this.state.pkH,s,v), false); }
+  // hue slider drag
+  onHueDown = (e)=>{ e.preventDefault(); this._pkHist=false; this._hueEl=e.currentTarget; const move=(ev)=>this.hueMove(ev); const up=()=>{ window.removeEventListener('mousemove',move); window.removeEventListener('mouseup',up); }; window.addEventListener('mousemove',move); window.addEventListener('mouseup',up); this.hueMove(e); };
+  hueMove(ev){ if(!this._hueEl) return; const r=this._hueEl.getBoundingClientRect(); if(!r.width) return; let h=((ev.clientX-r.left)/r.width)*360; h=Math.max(0,Math.min(360,h)); if(!this._pkHist){ this.pushHistory(); this._pkHist=true; } this.setState({pkH:h}); this.applyPickerColor(this.hsvToHex(h,this.state.pkS,this.state.pkV), false); }
+  onHexInput = (e)=>{ let v=(e.target.value||'').trim(); if(v[0]!=='#') v='#'+v; if(/^#[0-9a-fA-F]{6}$/.test(v)){ const hsv=this.hexToHsv(v); this.pushHistory(); this.setState({pkH:hsv.h,pkS:hsv.s,pkV:hsv.v}); this.applyPickerColor(v.toUpperCase(), false); } };
+
+  // pick a color from a library -> stores a live ref carrying a cached hex fallback
+  pickLibColor(libId,cid,hex){ this.applyPickerColor('lib:'+libId+':'+cid+':'+hex, true); }
+  toggleAddTo = ()=> this.setState({addToOpen:!this.state.addToOpen, newLibOpen:false});
+  onNewLibName = (e)=> this.setState({newLibName:e.target.value});
+  openNewLib = ()=> this.setState({newLibOpen:true, addToOpen:false});
+  createLibrary = ()=>{ const name=(this.state.newLibName||'').trim()||('Library '+(this.userLibs().length+1)); const id='lib'+Date.now().toString(36); const libs=[...(this.state.libraries||[]), {id,name,builtin:false,colors:[]}]; this.setState({libraries:libs, newLibName:'', newLibOpen:false, libFilter:id, pickerTab:'lib'}); this.persistLibraries(libs); };
+  addColorToLibrary(libId){ const hex=this.pkHex(); const libs=(this.state.libraries||[]).map(l=>{ if(l.id!==libId||l.builtin) return l; if((l.colors||[]).some(c=>(c.hex||'').toLowerCase()===hex.toLowerCase())) return l; const cid='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); return {...l, colors:[...(l.colors||[]), {cid, name:'', hex}]}; }); this.setState({libraries:libs, addToOpen:false, pickerTab:'lib', libFilter:libId}); this.persistLibraries(libs); }
+  removeLibColor(libId,cid){ const libs=(this.state.libraries||[]).map(l=> l.id===libId&&!l.builtin ? {...l, colors:(l.colors||[]).filter(c=>String(c.cid)!==String(cid))} : l); this.setState({libraries:libs}); this.persistLibraries(libs); }
+  deleteLibrary(libId){ const libs=(this.state.libraries||[]).filter(l=>l.id!==libId||l.builtin); this.setState({libraries:libs, libFilter:'all'}); this.persistLibraries(libs); }
+  onLibQuery = (e)=> this.setState({libQuery:e.target.value});
+  setLibFilter(id){ this.setState({libFilter:id}); }
   /* templates */
   saveTemplate = ()=>{ const name=(this.state.newTemplateName||'').trim()||('Template '+((this.state.templates||[]).length+1)); const tpl={id:'t'+Date.now(), name, doc:JSON.parse(this.serializeDoc())}; const next=[...(this.state.templates||[]),tpl]; this.setState({templates:next, newTemplateName:''}); this.persist('brickwork.templates',next); };
   applyTemplate = (id)=>{ const tpl=(this.state.templates||[]).find(t=>t.id===id); if(!tpl) return; this.pushHistory(); const d=tpl.doc; this._id=Math.max(this._id||0,100000); this.setState({tiles:d.tiles||[], groups:d.groups||[], groupCounter:d.groupCounter||0, studs:d.studs, plateColor:d.plateColor, showStuds:d.showStuds, showGrid:d.showGrid, selIds:[], selGroup:null, ctxOpen:false},()=>setTimeout(this.fit,60)); };
@@ -991,6 +1170,7 @@ class Component extends DCLogic {
 
   onKey = (e)=>{
     if(this.state.exportOpen){ if(e.key==='Escape') this.closeExport(); return; }
+    if(this.state.picker){ if(e.key==='Escape') this.closePicker(); return; }
     const tag=(e.target.tagName||'').toLowerCase(); if(tag==='input'||tag==='textarea') return;
     if(e.key==='Escape'){ this.setState({selIds:[],selGroup:null,ctxOpen:false,swapOpen:false,colorPopOpen:false,barColorOpen:false,barPartOpen:false}); return; }
     if((e.metaKey||e.ctrlKey)&&(e.key==='a'||e.key==='A')){ e.preventDefault(); this.selectAll(); return; }
@@ -1120,6 +1300,36 @@ class Component extends DCLogic {
     const plateChips=swatchDefs.map(c=>({name:c.name, custom:c.custom, onPick:(e)=>{e.stopPropagation();this.setPlate(c.val);}, onRemove:(e)=>{e.stopPropagation();this.removeCustomColor(c.hex);}, style:{width:'100%',aspectRatio:'1',borderRadius:'8px',background:c.hex,cursor:'pointer',boxShadow:st.plateColor===c.val?`0 0 0 2px #fff,0 0 0 4px ${SEL}`:'inset 0 0 0 1px rgba(0,0,0,.12)'}}));
     const pickerValue=(st.pickerHex&&st.pickerHex[0]==='#')?st.pickerHex:this.colorHex(st.plateColor);
     const pickerSwatchStyle={position:'relative',width:'34px',height:'34px',borderRadius:'8px',border:'1px solid #D5D7DA',overflow:'hidden',flex:'none',cursor:'pointer',display:'grid',placeItems:'center',background:pickerValue,color:'#fff'};
+    // --- Phase 2 color picker props ---
+    const pkTab=st.pickerTab;
+    let curVal; if(st.picker==='plate') curVal=st.plateColor; else if(st.selGroup){ const _gt=st.tiles.filter(t=>t.group===st.selGroup); curVal=_gt.length?_gt[0].color:st.placeColor; } else if(st.selIds.length){ curVal=head?head.color:st.placeColor; } else curVal=st.placeColor;
+    const _q=(st.libQuery||'').trim().toLowerCase();
+    const pkCurHex=this.pkHex();
+    const tabActive={fontSize:'13px',fontWeight:600,color:'#181D27',padding:'6px 12px',borderRadius:'8px',background:'#F4F5F7',cursor:'pointer',border:'none'};
+    const tabIdle={fontSize:'13px',fontWeight:500,color:'#A4A7AE',padding:'6px 12px',cursor:'pointer',background:'none',border:'none'};
+    const pickerLibRows=[];
+    for(const lib of (st.libraries||[])){
+      const cols=(lib.colors||[]).filter(c=>{ if(!_q) return true; return String(c.legoId||'').includes(_q)||((c.name||'').toLowerCase().includes(_q))||((c.hex||'').toLowerCase().includes(_q)); });
+      if(_q && !cols.length) continue;
+      pickerLibRows.push({header:true, isColor:false, name:lib.name, headerStyle:{fontSize:'11px',fontWeight:600,color:'#A4A7AE',textTransform:'uppercase',letterSpacing:'.04em',padding:'10px 6px 6px'}});
+      for(const c of cols){
+        let active=false; if(typeof curVal==='string' && curVal.slice(0,4)==='lib:'){ const p=curVal.split(':'); active=(p[1]===lib.id && String(p[2])===String(c.cid)); } else { active=this.colorHex(curVal).toLowerCase()===(c.hex||'').toLowerCase(); }
+        const libId=lib.id, cid=c.cid, hex=c.hex;
+        pickerLibRows.push({ header:false, isColor:true, active,
+          label:(c.legoId?c.legoId+'. ':'')+(c.name||c.hex),
+          swatch:{width:'16px',height:'16px',borderRadius:'50%',flex:'none',background:hex,boxShadow:'inset 0 0 0 1px rgba(0,0,0,.12)'},
+          rowStyle:{display:'flex',alignItems:'center',gap:'10px',height:'34px',padding:'0 8px',borderRadius:'8px',cursor:'pointer',border:'none',width:'100%',background:active?'#EAF2FF':'transparent',boxShadow:active?'inset 0 0 0 1px #BFD8FF':'none'},
+          nameStyle:{flex:1,textAlign:'left',fontSize:'12.5px',color:active?'#0B4FBF':'#414651',fontWeight:active?600:400,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'},
+          onPick:(e)=>{e&&e.stopPropagation&&e.stopPropagation();this.pickLibColor(libId,cid,hex);} });
+      }
+    }
+    const _uLibs=this.userLibs();
+    const addToLibs=_uLibs.map(l=>({name:l.name, onPick:(e)=>{e&&e.stopPropagation&&e.stopPropagation();this.addColorToLibrary(l.id);}, rowStyle:{display:'flex',alignItems:'center',gap:'8px',height:'34px',padding:'0 10px',borderRadius:'8px',border:'none',background:'none',width:'100%',cursor:'pointer',fontSize:'12.5px',color:'#414651',textAlign:'left'}}));
+    const svStyle={position:'relative',height:'120px',borderRadius:'10px',cursor:'crosshair',background:`linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,rgba(255,255,255,0)),hsl(${Math.round(st.pkH)},100%,50%)`};
+    const svThumb={position:'absolute',left:(st.pkS*100)+'%',top:((1-st.pkV)*100)+'%',width:'14px',height:'14px',borderRadius:'50%',border:'2px solid #fff',boxShadow:'0 0 0 1px rgba(0,0,0,.35)',transform:'translate(-50%,-50%)',pointerEvents:'none'};
+    const hueStyle={position:'relative',height:'12px',borderRadius:'7px',marginTop:'12px',cursor:'pointer',background:'linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)'};
+    const hueThumb={position:'absolute',left:(st.pkH/360*100)+'%',top:'50%',width:'12px',height:'16px',borderRadius:'4px',border:'2px solid #fff',boxShadow:'0 0 0 1px rgba(0,0,0,.35)',transform:'translate(-50%,-50%)',pointerEvents:'none'};
+    const curSwatchStyle={width:'34px',height:'34px',borderRadius:'8px',flex:'none',background:pkCurHex,boxShadow:'inset 0 0 0 1px rgba(0,0,0,.15)'};
     const templateRows=(st.templates||[]).map(t=>({name:t.name, meta:(t.doc.studs+'×'+t.doc.studs+' · '+((t.doc.tiles||[]).length)+' tiles'), swatch:{width:'26px',height:'26px',borderRadius:'7px',flex:'none',background:this.colorHex(t.doc.plateColor),boxShadow:'inset 0 0 0 1px rgba(0,0,0,.1)'}, onApply:(e)=>{e&&e.stopPropagation&&e.stopPropagation();this.applyTemplate(t.id);}, onDelete:(e)=>{e.stopPropagation();this.deleteTemplate(t.id);}}));
     const toggleOn=(on)=>({width:'38px',height:'22px',borderRadius:'11px',background:on?SEL:'#D5D7DA',position:'relative',transition:'background .15s',flex:'none'});
     const toggleKnob=(on)=>({position:'absolute',top:'2px',left:on?'18px':'2px',width:'18px',height:'18px',borderRadius:'50%',background:'#fff',transition:'left .15s',boxShadow:'0 1px 2px rgba(0,0,0,.2)'});
@@ -1165,14 +1375,14 @@ class Component extends DCLogic {
       showMarquee, marqueeStyle,
       showSel, selOutlines, showBox, selBoxStyle, showHandles, handleNW, handleNE, handleSW, handleSE, rotStemStyle, rotHandleStyle, onRotateDown:this.onRotateDown,
       toolbarStyle, tbColorDot, tbPartGlyph, selPartShort, showSingle:list.length===1, showMultiSel:list.length>1,
-      toggleColorPop:this.toggleColorPop, toggleSwap:this.toggleSwap, colorPopOpen:st.colorPopOpen, swapOpen:st.swapOpen, swatchSel, swapList,
+      toggleColorPop:this.openPickerSel, toggleSwap:this.toggleSwap, colorPopOpen:st.colorPopOpen, swapOpen:st.swapOpen, swatchSel, swapList,
       rotateSel:this.rotateSel, dupSel:this.dupSel, delSel:this.delSel,
       showGroupSel, groupBoxStyle, groupToolbarStyle,
       ctxOpen:st.ctxOpen, ctxStyle, ctxItems,
       // bottom bar
       btnSelect:this.toolBtn(st.tool==='select'), btnPlace:this.toolBtn(st.tool==='place'), btnEraser:this.toolBtn(st.tool==='eraser'),
       pickSelect:this.pickSelect, pickPlace:this.pickPlace, pickEraser:this.pickEraser,
-      toggleBarColor:this.toggleBarColor, barColorOpen:st.barColorOpen, barColorDot:{width:'18px',height:'18px',borderRadius:'50%',background:this.colorHex(st.placeColor),boxShadow:'inset 0 0 0 1px rgba(0,0,0,.15)'}, barSwatches,
+      toggleBarColor:this.openPickerPlace, barColorOpen:st.barColorOpen, barColorDot:{width:'18px',height:'18px',borderRadius:'50%',background:this.colorHex(st.placeColor),boxShadow:'inset 0 0 0 1px rgba(0,0,0,.15)'}, barSwatches,
       toggleBarPart:this.toggleBarPart, barPartOpen:st.barPartOpen, barPartGlyph:this.miniShape(this.PARTS[st.placePart].shape,16,'#717680'), barPartLabel:this.PARTS[st.placePart].label, barParts,
       zoomPct:Math.round(st.zoom*100)+'%', zoomIn:this.zoomIn, zoomOut:this.zoomOut, zoomFit:this.zoomFit,
       // properties
@@ -1187,6 +1397,13 @@ class Component extends DCLogic {
       size16:this.size16, size32:this.size32, size16Style:this.segBtn(st.studs===16), size32Style:this.segBtn(st.studs===32),
       sizePresets, applyCustomSize:this.applyCustomSize, onCustomSize:(e)=>this.setState({customSize:e.target.value}), onCustomSizeKey:(e)=>{ if(e.key==='Enter'){ e.preventDefault(); this.applyCustomSize(); } },
       pickerValue, pickerSwatchStyle, onPlateHexFocus:this.onPlateHexFocus, onPlateHexInput:this.onPlateHexInput, onPlateHexChange:this.onPlateHexChange, saveCustomColor:this.saveCustomColor,
+      openPickerPlate:this.openPickerPlate, pickerOpen:!!st.picker, closePicker:this.closePicker,
+      pickerCustom:pkTab==='custom', pickerLibTab:pkTab==='lib', setTabCustom:()=>this.setPickerTab('custom'), setTabLib:()=>this.setPickerTab('lib'),
+      tabCustomStyle:pkTab==='custom'?tabActive:tabIdle, tabLibStyle:pkTab==='lib'?tabActive:tabIdle,
+      svStyle, svThumb, hueStyle, hueThumb, onSvDown:this.onSvDown, onHueDown:this.onHueDown, curHex:pkCurHex, curSwatchStyle, onHexInput:this.onHexInput,
+      toggleAddTo:this.toggleAddTo, addToOpen:st.addToOpen, addToLibs, openNewLib:this.openNewLib,
+      newLibOpen:st.newLibOpen, newLibName:st.newLibName, onNewLibName:this.onNewLibName, createLibrary:this.createLibrary,
+      libQuery:st.libQuery, onLibQuery:this.onLibQuery, pickerLibRows,
       newTemplateName:st.newTemplateName, onTemplateName:(e)=>this.setState({newTemplateName:e.target.value}), saveTemplate:this.saveTemplate, templateRows, hasTemplates:(st.templates||[]).length>0, noTemplates:(st.templates||[]).length===0,
       plateChips, toggleStuds:this.toggleStuds, toggleGrid:this.toggleGrid,
       studsToggle:toggleOn(st.showStuds), studsKnob:toggleKnob(st.showStuds), gridToggle:toggleOn(st.showGrid), gridKnob:toggleKnob(st.showGrid),

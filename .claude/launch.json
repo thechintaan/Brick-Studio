@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "brick-studio",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["serve", ".", "-p", "3000", "--no-clipboard"],
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["/private/tmp/claude-501/-Users-roger-Documents-Projects-Vibe-Coded-GitHub-Brick-Studio/7fa5bca2-dc44-4072-b6a5-9b7d276abda4/scratchpad/site/serve.py"],
       "port": 3000
     }
   ]
