@@ -1,0 +1,48 @@
+{
+  "name": "One",
+  "studs": 16,
+  "plateColor": "#000000",
+  "showStuds": true,
+  "showGrid": false,
+  "groups": [
+    {
+      "id": "g1",
+      "name": "Group 1"
+    }
+  ],
+  "groupCounter": 4,
+  "tiles": [
+    {
+      "p": "quarter",
+      "c": "coral",
+      "r": 90,
+      "x": 4,
+      "y": 4,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "coral",
+      "r": 0,
+      "x": 5,
+      "y": 4,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "coral",
+      "r": 180,
+      "x": 4,
+      "y": 3,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "coral",
+      "r": 270,
+      "x": 5,
+      "y": 3,
+      "g": null
+    }
+  ]
+}
