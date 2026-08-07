@@ -1,0 +1,372 @@
+{
+  "name": "Untitled mosaic",
+  "studs": 16,
+  "plateColor": "lib:lego:192:#5B1C0C",
+  "showStuds": true,
+  "showGrid": false,
+  "groups": [
+    {
+      "id": "g1",
+      "name": "Group 1"
+    },
+    {
+      "id": "g6",
+      "name": "Group 6"
+    }
+  ],
+  "groupCounter": 12,
+  "tiles": [
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 0,
+      "x": 7,
+      "y": 7,
+      "g": "g1"
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 90,
+      "x": 8,
+      "y": 7,
+      "g": "g1"
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 180,
+      "x": 7,
+      "y": 6,
+      "g": "g1"
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 270,
+      "x": 8,
+      "y": 6,
+      "g": "g1"
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 270,
+      "x": 9,
+      "y": 7,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 0,
+      "x": 9,
+      "y": 8,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 90,
+      "x": 6,
+      "y": 8,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 180,
+      "x": 6,
+      "y": 7,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 180,
+      "x": 8,
+      "y": 8,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 270,
+      "x": 7,
+      "y": 8,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 0,
+      "x": 8,
+      "y": 9,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "yellow",
+      "r": 90,
+      "x": 7,
+      "y": 9,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 0,
+      "x": 7,
+      "y": 5,
+      "g": "g5"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 90,
+      "x": 8,
+      "y": 5,
+      "g": "g5"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 180,
+      "x": 7,
+      "y": 4,
+      "g": "g5"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 270,
+      "x": 8,
+      "y": 4,
+      "g": "g5"
+    },
+    {
+      "p": "round1",
+      "c": "lib:lego:24:#FFFF00",
+      "r": 0,
+      "x": 9,
+      "y": 6,
+      "g": null
+    },
+    {
+      "p": "round1",
+      "c": "lib:lego:24:#FFFF00",
+      "r": 0,
+      "x": 9,
+      "y": 9,
+      "g": null
+    },
+    {
+      "p": "round1",
+      "c": "lib:lego:24:#FFFF00",
+      "r": 0,
+      "x": 6,
+      "y": 9,
+      "g": null
+    },
+    {
+      "p": "round1",
+      "c": "lib:lego:24:#FFFF00",
+      "r": 0,
+      "x": 6,
+      "y": 6,
+      "g": null
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:18:#D67240",
+      "r": 180,
+      "x": 9,
+      "y": 5,
+      "g": "g6"
+    },
+    {
+      "p": "square",
+      "c": "lib:lego:18:#D67240",
+      "r": 270,
+      "x": 10,
+      "y": 5,
+      "g": "g6"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:18:#D67240",
+      "r": 0,
+      "x": 10,
+      "y": 6,
+      "g": "g6"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:18:#D67240",
+      "r": 270,
+      "x": 10,
+      "y": 9,
+      "g": "g7"
+    },
+    {
+      "p": "square",
+      "c": "lib:lego:18:#D67240",
+      "r": 0,
+      "x": 10,
+      "y": 10,
+      "g": "g7"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:18:#D67240",
+      "r": 90,
+      "x": 9,
+      "y": 10,
+      "g": "g7"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:18:#D67240",
+      "r": 0,
+      "x": 6,
+      "y": 10,
+      "g": "g8"
+    },
+    {
+      "p": "square",
+      "c": "lib:lego:18:#D67240",
+      "r": 90,
+      "x": 5,
+      "y": 10,
+      "g": "g8"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:18:#D67240",
+      "r": 180,
+      "x": 5,
+      "y": 9,
+      "g": "g8"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:18:#D67240",
+      "r": 90,
+      "x": 5,
+      "y": 6,
+      "g": "g9"
+    },
+    {
+      "p": "square",
+      "c": "lib:lego:18:#D67240",
+      "r": 180,
+      "x": 5,
+      "y": 5,
+      "g": "g9"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:18:#D67240",
+      "r": 270,
+      "x": 6,
+      "y": 5,
+      "g": "g9"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 90,
+      "x": 10,
+      "y": 7,
+      "g": "g10"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 180,
+      "x": 10,
+      "y": 8,
+      "g": "g10"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 270,
+      "x": 11,
+      "y": 7,
+      "g": "g10"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 0,
+      "x": 11,
+      "y": 8,
+      "g": "g10"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 270,
+      "x": 5,
+      "y": 8,
+      "g": "g11"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 0,
+      "x": 5,
+      "y": 7,
+      "g": "g11"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 90,
+      "x": 4,
+      "y": 8,
+      "g": "g11"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 180,
+      "x": 4,
+      "y": 7,
+      "g": "g11"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 180,
+      "x": 8,
+      "y": 10,
+      "g": "g12"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 270,
+      "x": 7,
+      "y": 10,
+      "g": "g12"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 0,
+      "x": 8,
+      "y": 11,
+      "g": "g12"
+    },
+    {
+      "p": "quarter",
+      "c": "lib:lego:37:#00CC00",
+      "r": 90,
+      "x": 7,
+      "y": 11,
+      "g": "g12"
+    }
+  ]
+}
